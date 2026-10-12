@@ -1,6 +1,6 @@
 {
   "binary_crates": ["clap 4.6.0", "cxxbridge-cmd 1.0.194"],
-  "checksum": "f114bd2f9a85969c315279e19a0f6a481738c1e7eeced4d0e1f91ab5627a989b",
+  "checksum": "5dbce0a80c1f001fc5f5e0c3e208bb7c71d59185c98f73fe6e1cc9640f0517c5",
   "conditions": {
     "cfg(any())": [],
     "cfg(windows)": ["aarch64-pc-windows-msvc", "i686-pc-windows-msvc", "x86_64-pc-windows-msvc"]

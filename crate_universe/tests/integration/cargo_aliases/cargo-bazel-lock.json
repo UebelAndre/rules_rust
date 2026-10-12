@@ -1,6 +1,6 @@
 {
   "binary_crates": ["clap 3.2.23", "names 0.12.1-dev", "names 0.13.0", "unsafe-libyaml 0.2.11"],
-  "checksum": "10039dedfde24a811a09a6f4e80e4b4fc17b18bf6b72952c37299b59fc91e0c8",
+  "checksum": "62f1530b46a922c68edb459137ad698f1ec1b77695f5a561aac5244848cefc4c",
   "conditions": {
     "aarch64-unknown-linux-gnu": ["aarch64-unknown-linux-gnu", "aarch64-unknown-nixos-gnu"],
     "cfg(any())": [],

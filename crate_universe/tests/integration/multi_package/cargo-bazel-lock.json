@@ -1,6 +1,6 @@
 {
   "binary_crates": ["httpmock 0.6.7", "webpki-roots 0.22.6"],
-  "checksum": "26ba38fea0fc28755a112cf4bd69314a604ff8d7d40e7e42f9c9a1cfe96a91f4",
+  "checksum": "cfdc0ac35e73e00cc75cef7fc6647a575e701d12b65e38df62f60e6a7816a715",
   "conditions": {
     "aarch64-pc-windows-gnullvm": [],
     "aarch64-unknown-linux-gnu": ["aarch64-unknown-linux-gnu", "aarch64-unknown-nixos-gnu"],

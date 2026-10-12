@@ -1,6 +1,6 @@
 {
   "binary_crates": ["cc 1.0.84"],
-  "checksum": "ffc41027d61d91c0500446e55952b8d3410c084298c5123f24d2a32fa4246812",
+  "checksum": "86ac5ca7d97c8615474ed5b26ca894d85fb081d55b8a8f3575ea3e4a093513aa",
   "conditions": {
     "aarch64-pc-windows-gnullvm": [],
     "cfg(all(target_arch = \"aarch64\", target_env = \"msvc\", not(windows_raw_dylib)))": [],

@@ -1,6 +1,6 @@
 {
   "binary_crates": ["clap 4.3.21"],
-  "checksum": "98448a73257ed2af4c51948b60941ec1d62cf8c1b268990e53768a5b7bea78ea",
+  "checksum": "fbb0076a36771f47c362df3cdefbf7304acff4daaa20f13cf37b8ad5f3bb5e73",
   "conditions": {
     "cfg(any())": [],
     "cfg(windows)": ["aarch64-pc-windows-msvc", "i686-pc-windows-msvc", "x86_64-pc-windows-msvc"],
