@@ -1,5 +1,5 @@
 {
-  "checksum": "592b33998324cea10768b12a3a15269afcd4c0d92bbd745cdf5d13a0e70be4ac",
+  "checksum": "2bf59ecb883ab028682531243cc3cab5c3e491cf5baa4d85cd7c5eb44a72c478",
   "crates": {
     "addr2line 0.21.0": {
       "common_attrs": {
@@ -1150,8 +1150,8 @@
   "direct_dev_deps": [],
   "provenance": {
     "cargo_bazel_version": "0.18.0",
-    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
-    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rustc_cfgs": "a420836816e182be700341ee9620742a3e7fd9b48acf55efd7d5858a047166d3",
+    "rustc_release": "1.100.1",
     "supported_platform_triples": [
       "aarch64-apple-darwin",
       "aarch64-apple-ios",

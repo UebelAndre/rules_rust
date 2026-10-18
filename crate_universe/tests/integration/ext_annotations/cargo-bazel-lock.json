@@ -1,5 +1,5 @@
 {
-  "checksum": "f80abe1b856b9a6a0ed594804e1a646d77d7c4eb951416dd3fd114c5c1f775fb",
+  "checksum": "d4f493aeb6264a603d9c3d372320e7038a85f2dacf9ab36900f7285fbc1ee785",
   "crates": {
     "anstyle 1.0.14": {
       "common_attrs": {"edition": "2021"},
@@ -778,8 +778,8 @@
   "direct_dev_deps": [],
   "provenance": {
     "cargo_bazel_version": "0.18.0",
-    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
-    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rustc_cfgs": "956e1dcbff0ede81a69d0ef23db2edbfb34a6cba8cdc0413ba232f34bc1a64f3",
+    "rustc_release": "1.100.1",
     "supported_platform_triples": [
       "aarch64-apple-darwin",
       "aarch64-apple-ios",
