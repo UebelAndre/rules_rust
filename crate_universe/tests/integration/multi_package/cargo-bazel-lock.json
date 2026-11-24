@@ -1,380 +1,5 @@
 {
-  "binary_crates": ["httpmock 0.6.7", "webpki-roots 0.22.6"],
-  "checksum": "cfdc0ac35e73e00cc75cef7fc6647a575e701d12b65e38df62f60e6a7816a715",
-  "conditions": {
-    "aarch64-pc-windows-gnullvm": [],
-    "aarch64-unknown-linux-gnu": ["aarch64-unknown-linux-gnu", "aarch64-unknown-nixos-gnu"],
-    "aarch64-uwp-windows-msvc": [],
-    "cfg(all(any(target_arch = \"x86_64\", target_arch = \"aarch64\"), target_os = \"hermit\"))": [],
-    "cfg(all(any(target_arch = \"x86_64\", target_arch = \"arm64ec\"), target_env = \"msvc\", not(windows_raw_dylib)))": ["x86_64-pc-windows-msvc"],
-    "cfg(all(any(target_os = \"android\", target_os = \"linux\"), any(target_arch = \"aarch64\", target_arch = \"arm\")))": [
-      "aarch64-linux-android",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi"
-    ],
-    "cfg(all(target_arch = \"aarch64\", target_env = \"msvc\", not(windows_raw_dylib)))": ["aarch64-pc-windows-msvc"],
-    "cfg(all(target_arch = \"aarch64\", target_os = \"windows\"))": ["aarch64-pc-windows-msvc"],
-    "cfg(all(target_arch = \"wasm32\", not(target_os = \"wasi\")))": ["wasm32-unknown-emscripten", "wasm32-unknown-unknown"],
-    "cfg(all(target_arch = \"wasm32\", target_vendor = \"unknown\", target_os = \"unknown\", target_env = \"\"))": ["wasm32-unknown-unknown"],
-    "cfg(all(target_arch = \"x86\", target_env = \"gnu\", not(target_abi = \"llvm\"), not(windows_raw_dylib)))": ["i686-unknown-linux-gnu"],
-    "cfg(all(target_arch = \"x86\", target_env = \"msvc\", not(windows_raw_dylib)))": ["i686-pc-windows-msvc"],
-    "cfg(all(target_arch = \"x86_64\", target_env = \"gnu\", not(target_abi = \"llvm\"), not(windows_raw_dylib)))": ["x86_64-unknown-linux-gnu", "x86_64-unknown-nixos-gnu"],
-    "cfg(any(target_arch = \"aarch64\", target_arch = \"arm\", target_arch = \"x86\", target_arch = \"x86_64\"))": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-pc-windows-msvc",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-none",
-      "aarch64-unknown-nto-qnx710",
-      "aarch64-unknown-uefi",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-pc-windows-msvc",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "thumbv6m-none-eabi",
-      "thumbv7em-none-eabi",
-      "thumbv7em-none-eabihf",
-      "thumbv7m-none-eabi",
-      "thumbv8m.main-none-eabi",
-      "thumbv8m.main-none-eabihf",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-pc-windows-msvc",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu",
-      "x86_64-unknown-none",
-      "x86_64-unknown-uefi"
-    ],
-    "cfg(any(target_arch = \"x86\", target_arch = \"x86_64\", all(any(target_arch = \"aarch64\", target_arch = \"arm\"), any(target_os = \"android\", target_os = \"fuchsia\", target_os = \"linux\"))))": [
-      "aarch64-linux-android",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-pc-windows-msvc",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-pc-windows-msvc",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu",
-      "x86_64-unknown-none",
-      "x86_64-unknown-uefi"
-    ],
-    "cfg(any(target_os = \"android\", target_os = \"linux\"))": [
-      "aarch64-linux-android",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-linux-android",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv64gc-unknown-linux-gnu",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "x86_64-linux-android",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu"
-    ],
-    "cfg(any(target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"illumos\", target_os = \"netbsd\", target_os = \"openbsd\", target_os = \"solaris\"))": [
-      "i686-unknown-freebsd",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "x86_64-unknown-freebsd"
-    ],
-    "cfg(any(unix, target_os = \"fuchsia\", target_os = \"vxworks\"))": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-nto-qnx710",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv64gc-unknown-fuchsia",
-      "riscv64gc-unknown-linux-gnu",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "wasm32-unknown-emscripten",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu"
-    ],
-    "cfg(docsrs)": [],
-    "cfg(not(target_arch = \"wasm32\"))": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-pc-windows-msvc",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-none",
-      "aarch64-unknown-nto-qnx710",
-      "aarch64-unknown-uefi",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-pc-windows-msvc",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv32imac-unknown-none-elf",
-      "riscv32imc-unknown-none-elf",
-      "riscv64gc-unknown-fuchsia",
-      "riscv64gc-unknown-linux-gnu",
-      "riscv64gc-unknown-none-elf",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "thumbv6m-none-eabi",
-      "thumbv7em-none-eabi",
-      "thumbv7em-none-eabihf",
-      "thumbv7m-none-eabi",
-      "thumbv8m.main-none-eabi",
-      "thumbv8m.main-none-eabihf",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-pc-windows-msvc",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu",
-      "x86_64-unknown-none",
-      "x86_64-unknown-uefi"
-    ],
-    "cfg(not(windows))": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-none",
-      "aarch64-unknown-nto-qnx710",
-      "aarch64-unknown-uefi",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv32imac-unknown-none-elf",
-      "riscv32imc-unknown-none-elf",
-      "riscv64gc-unknown-fuchsia",
-      "riscv64gc-unknown-linux-gnu",
-      "riscv64gc-unknown-none-elf",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "thumbv6m-none-eabi",
-      "thumbv7em-none-eabi",
-      "thumbv7em-none-eabihf",
-      "thumbv7m-none-eabi",
-      "thumbv8m.main-none-eabi",
-      "thumbv8m.main-none-eabihf",
-      "wasm32-unknown-emscripten",
-      "wasm32-unknown-unknown",
-      "wasm32-wasip1",
-      "wasm32-wasip1-threads",
-      "wasm32-wasip2",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu",
-      "x86_64-unknown-none",
-      "x86_64-unknown-uefi"
-    ],
-    "cfg(not(windows_raw_dylib))": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-pc-windows-msvc",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-none",
-      "aarch64-unknown-nto-qnx710",
-      "aarch64-unknown-uefi",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-pc-windows-msvc",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv32imac-unknown-none-elf",
-      "riscv32imc-unknown-none-elf",
-      "riscv64gc-unknown-fuchsia",
-      "riscv64gc-unknown-linux-gnu",
-      "riscv64gc-unknown-none-elf",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "thumbv6m-none-eabi",
-      "thumbv7em-none-eabi",
-      "thumbv7em-none-eabihf",
-      "thumbv7m-none-eabi",
-      "thumbv8m.main-none-eabi",
-      "thumbv8m.main-none-eabihf",
-      "wasm32-unknown-emscripten",
-      "wasm32-unknown-unknown",
-      "wasm32-wasip1",
-      "wasm32-wasip1-threads",
-      "wasm32-wasip2",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-pc-windows-msvc",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu",
-      "x86_64-unknown-none",
-      "x86_64-unknown-uefi"
-    ],
-    "cfg(target_arch = \"wasm32\")": [
-      "wasm32-unknown-emscripten",
-      "wasm32-unknown-unknown",
-      "wasm32-wasip1",
-      "wasm32-wasip1-threads",
-      "wasm32-wasip2"
-    ],
-    "cfg(target_env = \"msvc\")": ["aarch64-pc-windows-msvc", "i686-pc-windows-msvc", "x86_64-pc-windows-msvc"],
-    "cfg(target_feature = \"atomics\")": [],
-    "cfg(target_os = \"wasi\")": ["wasm32-wasip1", "wasm32-wasip1-threads", "wasm32-wasip2"],
-    "cfg(target_os = \"windows\")": ["aarch64-pc-windows-msvc", "i686-pc-windows-msvc", "x86_64-pc-windows-msvc"],
-    "cfg(unix)": [
-      "aarch64-apple-darwin",
-      "aarch64-apple-ios",
-      "aarch64-apple-ios-macabi",
-      "aarch64-apple-ios-sim",
-      "aarch64-linux-android",
-      "aarch64-unknown-fuchsia",
-      "aarch64-unknown-linux-gnu",
-      "aarch64-unknown-nixos-gnu",
-      "aarch64-unknown-nto-qnx710",
-      "arm-unknown-linux-gnueabi",
-      "arm-unknown-linux-musleabi",
-      "armv7-linux-androideabi",
-      "armv7-unknown-linux-gnueabi",
-      "i686-apple-darwin",
-      "i686-linux-android",
-      "i686-unknown-freebsd",
-      "i686-unknown-linux-gnu",
-      "loongarch64-unknown-linux-gnu",
-      "mips-unknown-linux-gnu",
-      "powerpc-unknown-linux-gnu",
-      "riscv64gc-unknown-fuchsia",
-      "riscv64gc-unknown-linux-gnu",
-      "s390x-unknown-linux-gnu",
-      "sparc64-unknown-linux-gnu",
-      "sparc64-unknown-netbsd",
-      "sparc64-unknown-openbsd",
-      "wasm32-unknown-emscripten",
-      "x86_64-apple-darwin",
-      "x86_64-apple-ios",
-      "x86_64-apple-ios-macabi",
-      "x86_64-linux-android",
-      "x86_64-unknown-freebsd",
-      "x86_64-unknown-fuchsia",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-nixos-gnu"
-    ],
-    "cfg(windows)": ["aarch64-pc-windows-msvc", "i686-pc-windows-msvc", "x86_64-pc-windows-msvc"],
-    "i686-pc-windows-gnu": [],
-    "i686-pc-windows-gnullvm": [],
-    "i686-uwp-windows-gnu": [],
-    "i686-uwp-windows-msvc": [],
-    "x86_64-pc-windows-gnu": [],
-    "x86_64-pc-windows-gnullvm": [],
-    "x86_64-unknown-linux-gnu": ["x86_64-unknown-linux-gnu", "x86_64-unknown-nixos-gnu"],
-    "x86_64-uwp-windows-gnu": [],
-    "x86_64-uwp-windows-msvc": []
-  },
+  "checksum": "1b00e9967d157c7d820c89206b906489f1870011c08f956a3947d77ef8a3cec4",
   "crates": {
     "aho-corasick 0.7.20": {
       "common_attrs": {
@@ -384,11 +9,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "aho_corasick",
       "license": "Unlicense OR MIT",
       "license_file": "LICENSE-MIT",
-      "license_ids": ["MIT", "Unlicense"],
-      "name": "aho-corasick",
       "package_url": "https://github.com/BurntSushi/aho-corasick",
       "repository": {
         "Http": {
@@ -400,8 +22,7 @@
         {
           "Library": {"crate_name": "aho_corasick", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.7.20"
+      ]
     },
     "anyhow 1.0.69": {
       "build_script_attrs": {},
@@ -410,11 +31,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "anyhow",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "anyhow",
       "package_url": "https://github.com/dtolnay/anyhow",
       "repository": {
         "Http": {
@@ -429,8 +47,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.69"
+      ]
     },
     "assert-json-diff 2.0.2": {
       "common_attrs": {
@@ -440,11 +57,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "assert_json_diff",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "assert-json-diff",
       "package_url": "https://github.com/davidpdrsn/assert-json-diff.git",
       "repository": {
         "Http": {
@@ -456,8 +70,7 @@
         {
           "Library": {"crate_name": "assert_json_diff", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.0.2"
+      ]
     },
     "async-channel 1.8.0": {
       "common_attrs": {
@@ -468,11 +81,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "async_channel",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-channel",
       "package_url": "https://github.com/smol-rs/async-channel",
       "repository": {
         "Http": {
@@ -484,8 +94,7 @@
         {
           "Library": {"crate_name": "async_channel", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.8.0"
+      ]
     },
     "async-executor 1.5.0": {
       "common_attrs": {
@@ -499,11 +108,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "async_executor",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-executor",
       "package_url": "https://github.com/smol-rs/async-executor",
       "repository": {
         "Http": {
@@ -515,8 +121,7 @@
         {
           "Library": {"crate_name": "async_executor", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.5.0"
+      ]
     },
     "async-global-executor 2.3.1": {
       "common_attrs": {
@@ -532,11 +137,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "async_global_executor",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-global-executor",
       "package_url": "https://github.com/Keruspe/async-global-executor",
       "repository": {
         "Http": {
@@ -548,8 +150,7 @@
         {
           "Library": {"crate_name": "async_global_executor", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.3.1"
+      ]
     },
     "async-io 1.12.0": {
       "build_script_attrs": {
@@ -582,11 +183,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "async_io",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-io",
       "package_url": "https://github.com/smol-rs/async-io",
       "repository": {
         "Http": {
@@ -601,8 +199,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.12.0"
+      ]
     },
     "async-lock 2.7.0": {
       "common_attrs": {
@@ -611,11 +208,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "async_lock",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-lock",
       "package_url": "https://github.com/smol-rs/async-lock",
       "repository": {
         "Http": {
@@ -627,8 +221,7 @@
         {
           "Library": {"crate_name": "async_lock", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.7.0"
+      ]
     },
     "async-object-pool 0.1.4": {
       "common_attrs": {
@@ -637,11 +230,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "async_object_pool",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "async-object-pool",
       "package_url": "https://github.com/alexliesenfeld/async-object-pool",
       "repository": {
         "Http": {
@@ -653,8 +243,7 @@
         {
           "Library": {"crate_name": "async_object_pool", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.4"
+      ]
     },
     "async-process 1.6.0": {
       "build_script_attrs": {
@@ -685,11 +274,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "async_process",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-process",
       "package_url": "https://github.com/smol-rs/async-process",
       "repository": {
         "Http": {
@@ -704,8 +290,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.6.0"
+      ]
     },
     "async-std 1.12.0": {
       "common_attrs": {
@@ -1095,11 +680,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "async_std",
       "license": "Apache-2.0/MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-std",
       "package_url": "https://github.com/async-rs/async-std",
       "repository": {
         "Http": {
@@ -1111,19 +693,15 @@
         {
           "Library": {"crate_name": "async_std", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.12.0"
+      ]
     },
     "async-task 4.3.0": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "async_task",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-task",
       "package_url": "https://github.com/smol-rs/async-task",
       "repository": {
         "Http": {
@@ -1135,8 +713,7 @@
         {
           "Library": {"crate_name": "async_task", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "4.3.0"
+      ]
     },
     "async-trait 0.1.64": {
       "build_script_attrs": {},
@@ -1149,11 +726,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "async_trait",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "async-trait",
       "package_url": "https://github.com/dtolnay/async-trait",
       "repository": {
         "Http": {
@@ -1168,16 +742,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.1.64"
+      ]
     },
     "atomic-waker 1.1.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "atomic_waker",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "atomic-waker",
       "package_url": "https://github.com/smol-rs/atomic-waker",
       "repository": {
         "Http": {
@@ -1189,16 +759,12 @@
         {
           "Library": {"crate_name": "atomic_waker", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.1.0"
+      ]
     },
     "autocfg 1.1.0": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "autocfg",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "autocfg",
       "package_url": "https://github.com/cuviper/autocfg",
       "repository": {
         "Http": {
@@ -1210,19 +776,15 @@
         {
           "Library": {"crate_name": "autocfg", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.1.0"
+      ]
     },
     "base64 0.13.1": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "base64",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "base64",
       "package_url": "https://github.com/marshallpierce/rust-base64",
       "repository": {
         "Http": {
@@ -1234,19 +796,15 @@
         {
           "Library": {"crate_name": "base64", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.13.1"
+      ]
     },
     "base64 0.21.0": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2021"
       },
-      "library_target_name": "base64",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "base64",
       "package_url": "https://github.com/marshallpierce/rust-base64",
       "repository": {
         "Http": {
@@ -1258,8 +816,7 @@
         {
           "Library": {"crate_name": "base64", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.21.0"
+      ]
     },
     "block-buffer 0.9.0": {
       "common_attrs": {
@@ -1268,11 +825,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "block_buffer",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "block-buffer",
       "package_url": "https://github.com/RustCrypto/utils",
       "repository": {
         "Http": {
@@ -1284,8 +838,7 @@
         {
           "Library": {"crate_name": "block_buffer", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.0"
+      ]
     },
     "blocking 1.3.0": {
       "common_attrs": {
@@ -1299,11 +852,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "blocking",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "blocking",
       "package_url": "https://github.com/smol-rs/blocking",
       "repository": {
         "Http": {
@@ -1315,19 +865,15 @@
         {
           "Library": {"crate_name": "blocking", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.3.0"
+      ]
     },
     "bumpalo 3.12.0": {
       "common_attrs": {
         "crate_features": ["default"],
         "edition": "2021"
       },
-      "library_target_name": "bumpalo",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "bumpalo",
       "package_url": "https://github.com/fitzgen/bumpalo",
       "repository": {
         "Http": {
@@ -1339,19 +885,15 @@
         {
           "Library": {"crate_name": "bumpalo", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "3.12.0"
+      ]
     },
     "bytes 1.4.0": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "bytes",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "bytes",
       "package_url": "https://github.com/tokio-rs/bytes",
       "repository": {
         "Http": {
@@ -1363,8 +905,7 @@
         {
           "Library": {"crate_name": "bytes", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.4.0"
+      ]
     },
     "castaway 0.2.2": {
       "common_attrs": {
@@ -1374,11 +915,8 @@
           {"id": "rustversion 1.0.11", "target": "rustversion"}
         ]
       },
-      "library_target_name": "castaway",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "castaway",
       "package_url": "https://github.com/sagebind/castaway",
       "repository": {
         "Http": {
@@ -1390,8 +928,7 @@
         {
           "Library": {"crate_name": "castaway", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.2"
+      ]
     },
     "cc 1.2.2": {
       "common_attrs": {
@@ -1400,11 +937,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "cc",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "cc",
       "package_url": "https://github.com/rust-lang/cc-rs",
       "repository": {
         "Http": {
@@ -1416,16 +950,12 @@
         {
           "Library": {"crate_name": "cc", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.2.2"
+      ]
     },
     "cfg-if 1.0.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "cfg_if",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "cfg-if",
       "package_url": "https://github.com/alexcrichton/cfg-if",
       "repository": {
         "Http": {
@@ -1437,8 +967,7 @@
         {
           "Library": {"crate_name": "cfg_if", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.0"
+      ]
     },
     "concurrent-queue 2.1.0": {
       "common_attrs": {
@@ -1448,11 +977,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "concurrent_queue",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "concurrent-queue",
       "package_url": "https://github.com/smol-rs/concurrent-queue",
       "repository": {
         "Http": {
@@ -1464,8 +990,7 @@
         {
           "Library": {"crate_name": "concurrent_queue", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.1.0"
+      ]
     },
     "crossbeam-utils 0.8.15": {
       "build_script_attrs": {},
@@ -1477,11 +1002,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "crossbeam_utils",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "crossbeam-utils",
       "package_url": "https://github.com/crossbeam-rs/crossbeam",
       "repository": {
         "Http": {
@@ -1496,8 +1018,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.8.15"
+      ]
     },
     "ctor 0.1.26": {
       "common_attrs": {
@@ -1507,11 +1028,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "ctor",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "ctor",
       "package_url": "https://github.com/mmastrac/rust-ctor",
       "repository": {
         "Http": {
@@ -1523,8 +1041,7 @@
         {
           "ProcMacro": {"crate_name": "ctor", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.26"
+      ]
     },
     "curl 0.4.44": {
       "build_script_attrs": {
@@ -1550,11 +1067,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "curl",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "curl",
       "package_url": "https://github.com/alexcrichton/curl-rust",
       "repository": {
         "Http": {
@@ -1569,8 +1083,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.44"
+      ]
     },
     "curl-sys 0.4.60+curl-7.88.1": {
       "build_script_attrs": {
@@ -1610,11 +1123,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "curl_sys",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "curl-sys",
       "package_url": "https://github.com/alexcrichton/curl-rust",
       "repository": {
         "Http": {
@@ -1629,8 +1139,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.60+curl-7.88.1"
+      ]
     },
     "digest 0.9.0": {
       "common_attrs": {
@@ -1640,11 +1149,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "digest",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "digest",
       "package_url": "https://github.com/RustCrypto/traits",
       "repository": {
         "Http": {
@@ -1656,8 +1162,7 @@
         {
           "Library": {"crate_name": "digest", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.0"
+      ]
     },
     "encoding_rs 0.8.32": {
       "common_attrs": {
@@ -1667,11 +1172,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "encoding_rs",
       "license": "(Apache-2.0 OR MIT) AND BSD-3-Clause",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "BSD-3-Clause", "MIT"],
-      "name": "encoding_rs",
       "package_url": "https://github.com/hsivonen/encoding_rs",
       "repository": {
         "Http": {
@@ -1683,16 +1185,12 @@
         {
           "Library": {"crate_name": "encoding_rs", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.8.32"
+      ]
     },
     "event-listener 2.5.3": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "event_listener",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "event-listener",
       "package_url": "https://github.com/smol-rs/event-listener",
       "repository": {
         "Http": {
@@ -1704,8 +1202,7 @@
         {
           "Library": {"crate_name": "event_listener", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.5.3"
+      ]
     },
     "fastrand 1.9.0": {
       "common_attrs": {
@@ -1719,11 +1216,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "fastrand",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "fastrand",
       "package_url": "https://github.com/smol-rs/fastrand",
       "repository": {
         "Http": {
@@ -1735,19 +1229,15 @@
         {
           "Library": {"crate_name": "fastrand", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.9.0"
+      ]
     },
     "fnv 1.0.7": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2015"
       },
-      "library_target_name": "fnv",
       "license": "Apache-2.0 / MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "fnv",
       "package_url": "https://github.com/servo/rust-fnv",
       "repository": {
         "Http": {
@@ -1759,8 +1249,7 @@
         {
           "Library": {"crate_name": "fnv", "crate_root": "lib.rs"}
         }
-      ],
-      "version": "1.0.7"
+      ]
     },
     "form_urlencoded 1.1.0": {
       "common_attrs": {
@@ -1769,11 +1258,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "form_urlencoded",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "form_urlencoded",
       "package_url": "https://github.com/servo/rust-url",
       "repository": {
         "Http": {
@@ -1785,8 +1271,7 @@
         {
           "Library": {"crate_name": "form_urlencoded", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.1.0"
+      ]
     },
     "futures-channel 0.3.26": {
       "build_script_attrs": {},
@@ -1798,11 +1283,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "futures_channel",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-channel",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -1817,8 +1299,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-core 0.3.26": {
       "build_script_attrs": {},
@@ -1827,11 +1308,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "futures_core",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-core",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -1846,19 +1324,15 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-io 0.3.26": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "futures_io",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-io",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -1870,8 +1344,7 @@
         {
           "Library": {"crate_name": "futures_io", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-lite 1.12.0": {
       "common_attrs": {
@@ -2322,11 +1795,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "futures_lite",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-lite",
       "package_url": "https://github.com/smol-rs/futures-lite",
       "repository": {
         "Http": {
@@ -2338,8 +1808,7 @@
         {
           "Library": {"crate_name": "futures_lite", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.12.0"
+      ]
     },
     "futures-macro 0.3.26": {
       "common_attrs": {
@@ -2350,11 +1819,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "futures_macro",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-macro",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -2366,19 +1832,15 @@
         {
           "ProcMacro": {"crate_name": "futures_macro", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-sink 0.3.26": {
       "common_attrs": {
         "crate_features": ["alloc", "default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "futures_sink",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-sink",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -2390,8 +1852,7 @@
         {
           "Library": {"crate_name": "futures_sink", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-task 0.3.26": {
       "build_script_attrs": {},
@@ -2400,11 +1861,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "futures_task",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-task",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -2419,8 +1877,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "futures-util 0.3.26": {
       "build_script_attrs": {},
@@ -2452,11 +1909,8 @@
           {"id": "futures-macro 0.3.26", "target": "futures_macro"}
         ]
       },
-      "library_target_name": "futures_util",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "futures-util",
       "package_url": "https://github.com/rust-lang/futures-rs",
       "repository": {
         "Http": {
@@ -2471,8 +1925,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "generic-array 0.14.6": {
       "build_script_attrs": {
@@ -2487,11 +1940,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "generic_array",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "generic-array",
       "package_url": "https://github.com/fizyk20/generic-array.git",
       "repository": {
         "Http": {
@@ -2506,8 +1956,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.14.6"
+      ]
     },
     "getrandom 0.2.15": {
       "common_attrs": {
@@ -2526,11 +1975,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "getrandom",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "getrandom",
       "package_url": "https://github.com/rust-random/getrandom",
       "repository": {
         "Http": {
@@ -2542,8 +1988,7 @@
         {
           "Library": {"crate_name": "getrandom", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.15"
+      ]
     },
     "gloo-timers 0.2.6": {
       "common_attrs": {
@@ -2556,10 +2001,7 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "gloo_timers",
       "license": "MIT/Apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "gloo-timers",
       "package_url": "https://github.com/rustwasm/gloo/tree/master/crates/timers",
       "repository": {
         "Http": {
@@ -2571,8 +2013,7 @@
         {
           "Library": {"crate_name": "gloo_timers", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.6"
+      ]
     },
     "h2 0.3.16": {
       "common_attrs": {
@@ -2591,11 +2032,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "h2",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "h2",
       "package_url": "https://github.com/hyperium/h2",
       "repository": {
         "Http": {
@@ -2607,19 +2045,15 @@
         {
           "Library": {"crate_name": "h2", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.16"
+      ]
     },
     "hashbrown 0.12.3": {
       "common_attrs": {
         "crate_features": ["raw"],
         "edition": "2021"
       },
-      "library_target_name": "hashbrown",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "hashbrown",
       "package_url": "https://github.com/rust-lang/hashbrown",
       "repository": {
         "Http": {
@@ -2631,8 +2065,7 @@
         {
           "Library": {"crate_name": "hashbrown", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.12.3"
+      ]
     },
     "hermit-abi 0.2.6": {
       "common_attrs": {
@@ -2641,11 +2074,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "hermit_abi",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "hermit-abi",
       "package_url": "https://github.com/hermitcore/rusty-hermit",
       "repository": {
         "Http": {
@@ -2657,16 +2087,12 @@
         {
           "Library": {"crate_name": "hermit_abi", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.6"
+      ]
     },
     "hex-literal 0.3.4": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "hex_literal",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "hex-literal",
       "package_url": "https://github.com/RustCrypto/utils",
       "repository": {
         "Http": {
@@ -2678,8 +2104,7 @@
         {
           "ProcMacro": {"crate_name": "hex_literal", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.4"
+      ]
     },
     "http 0.2.9": {
       "common_attrs": {
@@ -2690,11 +2115,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "http",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "http",
       "package_url": "https://github.com/hyperium/http",
       "repository": {
         "Http": {
@@ -2706,8 +2128,7 @@
         {
           "Library": {"crate_name": "http", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.9"
+      ]
     },
     "http-body 0.4.5": {
       "common_attrs": {
@@ -2718,11 +2139,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "http_body",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "http-body",
       "package_url": "https://github.com/hyperium/http-body",
       "repository": {
         "Http": {
@@ -2734,8 +2152,7 @@
         {
           "Library": {"crate_name": "http_body", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.4.5"
+      ]
     },
     "httparse 1.8.0": {
       "build_script_attrs": {},
@@ -2744,11 +2161,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "httparse",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "httparse",
       "package_url": "https://github.com/seanmonstar/httparse",
       "repository": {
         "Http": {
@@ -2763,16 +2177,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.8.0"
+      ]
     },
     "httpdate 1.0.2": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "httpdate",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "httpdate",
       "package_url": "https://github.com/pyfisch/httpdate",
       "repository": {
         "Http": {
@@ -2784,8 +2194,7 @@
         {
           "Library": {"crate_name": "httpdate", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.2"
+      ]
     },
     "httpmock 0.6.7": {
       "common_attrs": {
@@ -2815,11 +2224,8 @@
           {"id": "async-trait 0.1.64", "target": "async_trait"}
         ]
       },
-      "library_target_name": "httpmock",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "httpmock",
       "package_url": "https://github.com/alexliesenfeld/httpmock",
       "repository": {
         "Git": {
@@ -2834,8 +2240,7 @@
         {
           "Binary": {"crate_name": "httpmock", "crate_root": "src/main.rs"}
         }
-      ],
-      "version": "0.6.7"
+      ]
     },
     "hyper 0.14.24": {
       "common_attrs": {
@@ -3067,11 +2472,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "hyper",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "hyper",
       "package_url": "https://github.com/hyperium/hyper",
       "repository": {
         "Http": {
@@ -3083,8 +2485,7 @@
         {
           "Library": {"crate_name": "hyper", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.14.24"
+      ]
     },
     "hyper-rustls 0.23.2": {
       "common_attrs": {
@@ -3097,11 +2498,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "hyper_rustls",
       "license": "Apache-2.0/ISC/MIT",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "hyper-rustls",
       "package_url": "https://github.com/ctz/hyper-rustls",
       "repository": {
         "Http": {
@@ -3113,8 +2511,7 @@
         {
           "Library": {"crate_name": "hyper_rustls", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.23.2"
+      ]
     },
     "idna 0.3.0": {
       "common_attrs": {
@@ -3124,11 +2521,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "idna",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "idna",
       "package_url": "https://github.com/servo/rust-url/",
       "repository": {
         "Http": {
@@ -3140,8 +2534,7 @@
         {
           "Library": {"crate_name": "idna", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.0"
+      ]
     },
     "indexmap 1.9.2": {
       "build_script_attrs": {
@@ -3157,11 +2550,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "indexmap",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "indexmap",
       "package_url": "https://github.com/bluss/indexmap",
       "repository": {
         "Http": {
@@ -3176,8 +2566,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.9.2"
+      ]
     },
     "instant 0.1.12": {
       "common_attrs": {
@@ -3186,11 +2575,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "instant",
       "license": "BSD-3-Clause",
       "license_file": "LICENSE",
-      "license_ids": ["BSD-3-Clause"],
-      "name": "instant",
       "package_url": "https://github.com/sebcrozet/instant",
       "repository": {
         "Http": {
@@ -3202,19 +2588,15 @@
         {
           "Library": {"crate_name": "instant", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.12"
+      ]
     },
     "ipnet 2.7.1": {
       "common_attrs": {
         "crate_features": ["default"],
         "edition": "2018"
       },
-      "library_target_name": "ipnet",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "ipnet",
       "package_url": "https://github.com/krisprice/ipnet",
       "repository": {
         "Http": {
@@ -3226,8 +2608,7 @@
         {
           "Library": {"crate_name": "ipnet", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.7.1"
+      ]
     },
     "isahc 1.7.0": {
       "build_script_attrs": {
@@ -3273,11 +2654,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "isahc",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "isahc",
       "package_url": "https://github.com/sagebind/isahc",
       "repository": {
         "Git": {
@@ -3292,16 +2670,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.7.0"
+      ]
     },
     "itoa 1.0.5": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "itoa",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "itoa",
       "package_url": "https://github.com/dtolnay/itoa",
       "repository": {
         "Http": {
@@ -3313,8 +2687,7 @@
         {
           "Library": {"crate_name": "itoa", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.5"
+      ]
     },
     "js-sys 0.3.61": {
       "common_attrs": {
@@ -3323,11 +2696,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "js_sys",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "js-sys",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/js-sys",
       "repository": {
         "Http": {
@@ -3339,8 +2709,7 @@
         {
           "Library": {"crate_name": "js_sys", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.61"
+      ]
     },
     "kv-log-macro 1.0.7": {
       "common_attrs": {
@@ -3349,11 +2718,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "kv_log_macro",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "kv-log-macro",
       "package_url": "https://github.com/yoshuawuyts/kv-log-macro",
       "repository": {
         "Http": {
@@ -3365,16 +2731,12 @@
         {
           "Library": {"crate_name": "kv_log_macro", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.7"
+      ]
     },
     "lazy_static 1.4.0": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "lazy_static",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "lazy_static",
       "package_url": "https://github.com/rust-lang-nursery/lazy-static.rs",
       "repository": {
         "Http": {
@@ -3386,15 +2748,11 @@
         {
           "Library": {"crate_name": "lazy_static", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.4.0"
+      ]
     },
     "levenshtein 1.0.5": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "levenshtein",
       "license": "MIT",
-      "license_ids": ["MIT"],
-      "name": "levenshtein",
       "package_url": "https://github.com/wooorm/levenshtein-rs",
       "repository": {
         "Http": {
@@ -3406,8 +2764,7 @@
         {
           "Library": {"crate_name": "levenshtein", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.5"
+      ]
     },
     "libc 0.2.167": {
       "build_script_attrs": {},
@@ -3416,11 +2773,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "libc",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "libc",
       "package_url": "https://github.com/rust-lang/libc",
       "repository": {
         "Http": {
@@ -3435,8 +2789,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.2.167"
+      ]
     },
     "libnghttp2-sys 0.1.7+1.45.0": {
       "build_script_attrs": {
@@ -3452,11 +2805,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "libnghttp2_sys",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "libnghttp2-sys",
       "package_url": "https://github.com/alexcrichton/nghttp2-rs",
       "repository": {
         "Http": {
@@ -3471,8 +2821,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.1.7+1.45.0"
+      ]
     },
     "libz-sys 1.1.8": {
       "build_script_attrs": {
@@ -3497,11 +2846,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "libz_sys",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "libz-sys",
       "package_url": "https://github.com/rust-lang/libz-sys",
       "repository": {
         "Http": {
@@ -3516,8 +2862,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.1.8"
+      ]
     },
     "log 0.4.17": {
       "build_script_attrs": {},
@@ -3530,11 +2875,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "log",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "log",
       "package_url": "https://github.com/rust-lang/log",
       "repository": {
         "Http": {
@@ -3549,8 +2891,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.17"
+      ]
     },
     "md-5 0.9.1": {
       "common_attrs": {
@@ -3562,11 +2903,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "md5",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "md-5",
       "package_url": "https://github.com/RustCrypto/hashes",
       "repository": {
         "Http": {
@@ -3578,8 +2916,7 @@
         {
           "Library": {"crate_name": "md5", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.1"
+      ]
     },
     "memchr 2.5.0": {
       "build_script_attrs": {},
@@ -3588,11 +2925,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "memchr",
       "license": "Unlicense/MIT",
       "license_file": "LICENSE-MIT",
-      "license_ids": ["MIT", "Unlicense"],
-      "name": "memchr",
       "package_url": "https://github.com/BurntSushi/memchr",
       "repository": {
         "Http": {
@@ -3607,16 +2941,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "2.5.0"
+      ]
     },
     "mime 0.3.16": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "mime",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "mime",
       "package_url": "https://github.com/hyperium/mime",
       "repository": {
         "Http": {
@@ -3628,8 +2958,7 @@
         {
           "Library": {"crate_name": "mime", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.16"
+      ]
     },
     "mio 0.8.6": {
       "common_attrs": {
@@ -3653,11 +2982,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "mio",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "mio",
       "package_url": "https://github.com/tokio-rs/mio",
       "repository": {
         "Http": {
@@ -3669,8 +2995,7 @@
         {
           "Library": {"crate_name": "mio", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.8.6"
+      ]
     },
     "num_cpus 1.15.0": {
       "common_attrs": {
@@ -3687,11 +3012,8 @@
         },
         "edition": "2015"
       },
-      "library_target_name": "num_cpus",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "num_cpus",
       "package_url": "https://github.com/seanmonstar/num_cpus",
       "repository": {
         "Http": {
@@ -3703,8 +3025,7 @@
         {
           "Library": {"crate_name": "num_cpus", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.15.0"
+      ]
     },
     "num_enum 0.5.11": {
       "common_attrs": {
@@ -3714,11 +3035,8 @@
           {"id": "num_enum_derive 0.5.11", "target": "num_enum_derive"}
         ]
       },
-      "library_target_name": "num_enum",
       "license": "BSD-3-Clause OR MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "BSD-3-Clause", "MIT"],
-      "name": "num_enum",
       "package_url": "https://github.com/illicitonion/num_enum",
       "repository": {
         "Http": {
@@ -3730,8 +3048,7 @@
         {
           "Library": {"crate_name": "num_enum", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.5.11"
+      ]
     },
     "num_enum_derive 0.5.11": {
       "common_attrs": {
@@ -3744,11 +3061,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "num_enum_derive",
       "license": "BSD-3-Clause OR MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "BSD-3-Clause", "MIT"],
-      "name": "num_enum_derive",
       "package_url": "https://github.com/illicitonion/num_enum",
       "repository": {
         "Http": {
@@ -3760,19 +3074,15 @@
         {
           "ProcMacro": {"crate_name": "num_enum_derive", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.5.11"
+      ]
     },
     "once_cell 1.17.1": {
       "common_attrs": {
         "crate_features": ["alloc", "default", "race", "std"],
         "edition": "2021"
       },
-      "library_target_name": "once_cell",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "once_cell",
       "package_url": "https://github.com/matklad/once_cell",
       "repository": {
         "Http": {
@@ -3784,16 +3094,12 @@
         {
           "Library": {"crate_name": "once_cell", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.17.1"
+      ]
     },
     "opaque-debug 0.3.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "opaque_debug",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "opaque-debug",
       "package_url": "https://github.com/RustCrypto/utils",
       "repository": {
         "Http": {
@@ -3805,16 +3111,12 @@
         {
           "Library": {"crate_name": "opaque_debug", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.0"
+      ]
     },
     "parking 2.0.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "parking",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "parking",
       "package_url": "https://github.com/stjepang/parking",
       "repository": {
         "Http": {
@@ -3826,19 +3128,15 @@
         {
           "Library": {"crate_name": "parking", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.0.0"
+      ]
     },
     "percent-encoding 2.2.0": {
       "common_attrs": {
         "crate_features": ["alloc", "default"],
         "edition": "2018"
       },
-      "library_target_name": "percent_encoding",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "percent-encoding",
       "package_url": "https://github.com/servo/rust-url/",
       "repository": {
         "Http": {
@@ -3850,8 +3148,7 @@
         {
           "Library": {"crate_name": "percent_encoding", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.2.0"
+      ]
     },
     "pin-project 1.0.12": {
       "common_attrs": {
@@ -3860,11 +3157,8 @@
           {"id": "pin-project-internal 1.0.12", "target": "pin_project_internal"}
         ]
       },
-      "library_target_name": "pin_project",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "pin-project",
       "package_url": "https://github.com/taiki-e/pin-project",
       "repository": {
         "Http": {
@@ -3876,8 +3170,7 @@
         {
           "Library": {"crate_name": "pin_project", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.12"
+      ]
     },
     "pin-project-internal 1.0.12": {
       "common_attrs": {
@@ -3888,11 +3181,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "pin_project_internal",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "pin-project-internal",
       "package_url": "https://github.com/taiki-e/pin-project",
       "repository": {
         "Http": {
@@ -3904,16 +3194,12 @@
         {
           "ProcMacro": {"crate_name": "pin_project_internal", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.12"
+      ]
     },
     "pin-project-lite 0.2.9": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "pin_project_lite",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "pin-project-lite",
       "package_url": "https://github.com/taiki-e/pin-project-lite",
       "repository": {
         "Http": {
@@ -3925,16 +3211,12 @@
         {
           "Library": {"crate_name": "pin_project_lite", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.9"
+      ]
     },
     "pin-utils 0.1.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "pin_utils",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "pin-utils",
       "package_url": "https://github.com/rust-lang-nursery/pin-utils",
       "repository": {
         "Http": {
@@ -3946,16 +3228,12 @@
         {
           "Library": {"crate_name": "pin_utils", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.0"
+      ]
     },
     "pkg-config 0.3.26": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "pkg_config",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "pkg-config",
       "package_url": "https://github.com/rust-lang/pkg-config-rs",
       "repository": {
         "Http": {
@@ -3967,8 +3245,7 @@
         {
           "Library": {"crate_name": "pkg_config", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.26"
+      ]
     },
     "pkg_a 0.1.0": {
       "common_attrs": {
@@ -3981,15 +3258,12 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "pkg_a",
-      "name": "pkg_a",
       "repository": null,
       "targets": [
         {
           "Library": {"crate_name": "pkg_a", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.0"
+      ]
     },
     "pkg_b 0.1.0": {
       "common_attrs": {
@@ -3998,15 +3272,12 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "pkg_b",
-      "name": "pkg_b",
       "repository": null,
       "targets": [
         {
           "Library": {"crate_name": "pkg_b", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.0"
+      ]
     },
     "pkg_c 0.1.0": {
       "common_attrs": {
@@ -4018,15 +3289,12 @@
           {"id": "hex-literal 0.3.4", "target": "hex_literal"}
         ]
       },
-      "library_target_name": "pkg_c",
-      "name": "pkg_c",
       "repository": null,
       "targets": [
         {
           "Library": {"crate_name": "pkg_c", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.0"
+      ]
     },
     "polling 2.5.2": {
       "build_script_attrs": {
@@ -4054,11 +3322,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "polling",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "polling",
       "package_url": "https://github.com/smol-rs/polling",
       "repository": {
         "Http": {
@@ -4073,8 +3338,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "2.5.2"
+      ]
     },
     "proc-macro-crate 1.3.1": {
       "common_attrs": {
@@ -4084,11 +3348,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "proc_macro_crate",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "proc-macro-crate",
       "package_url": "https://github.com/bkchr/proc-macro-crate",
       "repository": {
         "Http": {
@@ -4100,8 +3361,7 @@
         {
           "Library": {"crate_name": "proc_macro_crate", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.3.1"
+      ]
     },
     "proc-macro2 1.0.51": {
       "build_script_attrs": {},
@@ -4113,11 +3373,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "proc_macro2",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "proc-macro2",
       "package_url": "https://github.com/dtolnay/proc-macro2",
       "repository": {
         "Http": {
@@ -4132,8 +3389,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.51"
+      ]
     },
     "quote 1.0.23": {
       "build_script_attrs": {},
@@ -4145,11 +3401,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "quote",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "quote",
       "package_url": "https://github.com/dtolnay/quote",
       "repository": {
         "Http": {
@@ -4164,8 +3417,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.23"
+      ]
     },
     "regex 1.7.1": {
       "common_attrs": {
@@ -4195,11 +3447,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "regex",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "regex",
       "package_url": "https://github.com/rust-lang/regex",
       "repository": {
         "Http": {
@@ -4211,8 +3460,7 @@
         {
           "Library": {"crate_name": "regex", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.7.1"
+      ]
     },
     "regex-syntax 0.6.28": {
       "common_attrs": {
@@ -4229,11 +3477,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "regex_syntax",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "regex-syntax",
       "package_url": "https://github.com/rust-lang/regex",
       "repository": {
         "Http": {
@@ -4245,8 +3490,7 @@
         {
           "Library": {"crate_name": "regex_syntax", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.6.28"
+      ]
     },
     "reqwest 0.11.14": {
       "common_attrs": {
@@ -4654,11 +3898,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "reqwest",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "reqwest",
       "package_url": "https://github.com/seanmonstar/reqwest",
       "repository": {
         "Http": {
@@ -4670,8 +3911,7 @@
         {
           "Library": {"crate_name": "reqwest", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.11.14"
+      ]
     },
     "ring 0.16.20": {
       "build_script_attrs": {
@@ -4773,9 +4013,7 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "ring",
       "license_file": "LICENSE",
-      "name": "ring",
       "package_url": "https://github.com/briansmith/ring",
       "repository": {
         "Http": {
@@ -4790,8 +4028,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.16.20"
+      ]
     },
     "ring 0.17.8": {
       "build_script_attrs": {
@@ -4823,9 +4060,7 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "ring",
       "license_file": "LICENSE",
-      "name": "ring",
       "package_url": "https://github.com/briansmith/ring",
       "repository": {
         "Http": {
@@ -4840,8 +4075,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.17.8"
+      ]
     },
     "rustls 0.20.8": {
       "build_script_attrs": {
@@ -4860,11 +4094,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "rustls",
       "license": "Apache-2.0/ISC/MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "rustls",
       "package_url": "https://github.com/rustls/rustls",
       "repository": {
         "Http": {
@@ -4879,8 +4110,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.20.8"
+      ]
     },
     "rustls 0.21.12": {
       "build_script_attrs": {
@@ -4899,11 +4129,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "rustls",
       "license": "Apache-2.0 OR ISC OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "rustls",
       "package_url": "https://github.com/rustls/rustls",
       "repository": {
         "Http": {
@@ -4918,8 +4145,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.21.12"
+      ]
     },
     "rustls-ffi 0.8.2": {
       "build_script_attrs": {"links": "rustls_ffi"},
@@ -4937,11 +4163,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "rustls_ffi",
       "license": "Apache-2.0/ISC/MIT",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "rustls-ffi",
       "package_url": "https://github.com/rustls/rustls-ffi",
       "repository": {
         "Http": {
@@ -4956,8 +4179,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.8.2"
+      ]
     },
     "rustls-pemfile 0.2.1": {
       "common_attrs": {
@@ -4966,11 +4188,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "rustls_pemfile",
       "license": "Apache-2.0/ISC/MIT",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "rustls-pemfile",
       "package_url": "https://github.com/rustls/pemfile",
       "repository": {
         "Http": {
@@ -4982,8 +4201,7 @@
         {
           "Library": {"crate_name": "rustls_pemfile", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.1"
+      ]
     },
     "rustls-pemfile 1.0.2": {
       "common_attrs": {
@@ -4992,11 +4210,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "rustls_pemfile",
       "license": "Apache-2.0 OR ISC OR MIT",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "rustls-pemfile",
       "package_url": "https://github.com/rustls/pemfile",
       "repository": {
         "Http": {
@@ -5008,8 +4223,7 @@
         {
           "Library": {"crate_name": "rustls_pemfile", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.2"
+      ]
     },
     "rustls-webpki 0.101.7": {
       "common_attrs": {
@@ -5020,11 +4234,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "webpki",
       "license": "ISC",
       "license_file": "LICENSE",
-      "license_ids": ["ISC"],
-      "name": "rustls-webpki",
       "package_url": "https://github.com/rustls/webpki",
       "repository": {
         "Http": {
@@ -5036,8 +4247,7 @@
         {
           "Library": {"crate_name": "webpki", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.101.7"
+      ]
     },
     "rustversion 1.0.11": {
       "build_script_attrs": {},
@@ -5045,11 +4255,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "rustversion",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "rustversion",
       "package_url": "https://github.com/dtolnay/rustversion",
       "repository": {
         "Http": {
@@ -5064,16 +4271,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build/build.rs"}
         }
-      ],
-      "version": "1.0.11"
+      ]
     },
     "ryu 1.0.12": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "ryu",
       "license": "Apache-2.0 OR BSL-1.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "BSL-1.0"],
-      "name": "ryu",
       "package_url": "https://github.com/dtolnay/ryu",
       "repository": {
         "Http": {
@@ -5085,8 +4288,7 @@
         {
           "Library": {"crate_name": "ryu", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.12"
+      ]
     },
     "schannel 0.1.21": {
       "common_attrs": {
@@ -5095,11 +4297,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "schannel",
       "license": "MIT",
       "license_file": "LICENSE.md",
-      "license_ids": ["MIT"],
-      "name": "schannel",
       "package_url": "https://github.com/steffengy/schannel-rs",
       "repository": {
         "Http": {
@@ -5111,8 +4310,7 @@
         {
           "Library": {"crate_name": "schannel", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.21"
+      ]
     },
     "sct 0.7.0": {
       "common_attrs": {
@@ -5122,11 +4320,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "sct",
       "license": "Apache-2.0/ISC/MIT",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "ISC", "MIT"],
-      "name": "sct",
       "package_url": "https://github.com/ctz/sct.rs",
       "repository": {
         "Http": {
@@ -5138,8 +4333,7 @@
         {
           "Library": {"crate_name": "sct", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.7.0"
+      ]
     },
     "serde 1.0.152": {
       "build_script_attrs": {},
@@ -5151,11 +4345,8 @@
           {"id": "serde_derive 1.0.152", "target": "serde_derive"}
         ]
       },
-      "library_target_name": "serde",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "serde",
       "package_url": "https://github.com/serde-rs/serde",
       "repository": {
         "Http": {
@@ -5170,8 +4361,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.152"
+      ]
     },
     "serde_derive 1.0.152": {
       "build_script_attrs": {},
@@ -5185,11 +4375,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "serde_derive",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "serde_derive",
       "package_url": "https://github.com/serde-rs/serde",
       "repository": {
         "Http": {
@@ -5204,8 +4391,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.152"
+      ]
     },
     "serde_json 1.0.93": {
       "build_script_attrs": {},
@@ -5219,11 +4405,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "serde_json",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "serde_json",
       "package_url": "https://github.com/serde-rs/json",
       "repository": {
         "Http": {
@@ -5238,8 +4421,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.93"
+      ]
     },
     "serde_regex 1.1.0": {
       "common_attrs": {
@@ -5249,11 +4431,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "serde_regex",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "serde_regex",
       "package_url": "https://github.com/tailhook/serde-regex",
       "repository": {
         "Http": {
@@ -5265,8 +4444,7 @@
         {
           "Library": {"crate_name": "serde_regex", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.1.0"
+      ]
     },
     "serde_urlencoded 0.7.1": {
       "common_attrs": {
@@ -5278,11 +4456,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "serde_urlencoded",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "serde_urlencoded",
       "package_url": "https://github.com/nox/serde_urlencoded",
       "repository": {
         "Http": {
@@ -5294,19 +4469,15 @@
         {
           "Library": {"crate_name": "serde_urlencoded", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.7.1"
+      ]
     },
     "shlex 1.3.0": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2015"
       },
-      "library_target_name": "shlex",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "shlex",
       "package_url": "https://github.com/comex/rust-shlex",
       "repository": {
         "Http": {
@@ -5318,8 +4489,7 @@
         {
           "Library": {"crate_name": "shlex", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.3.0"
+      ]
     },
     "signal-hook 0.3.15": {
       "build_script_attrs": {},
@@ -5332,11 +4502,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "signal_hook",
       "license": "Apache-2.0/MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "signal-hook",
       "package_url": "https://github.com/vorner/signal-hook",
       "repository": {
         "Http": {
@@ -5351,8 +4518,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.15"
+      ]
     },
     "signal-hook-registry 1.4.1": {
       "common_attrs": {
@@ -5361,11 +4527,8 @@
         ],
         "edition": "2015"
       },
-      "library_target_name": "signal_hook_registry",
       "license": "Apache-2.0/MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "signal-hook-registry",
       "package_url": "https://github.com/vorner/signal-hook",
       "repository": {
         "Http": {
@@ -5377,19 +4540,15 @@
         {
           "Library": {"crate_name": "signal_hook_registry", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.4.1"
+      ]
     },
     "similar 2.2.1": {
       "common_attrs": {
         "crate_features": ["default", "text"],
         "edition": "2018"
       },
-      "library_target_name": "similar",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0"],
-      "name": "similar",
       "package_url": "https://github.com/mitsuhiko/similar",
       "repository": {
         "Http": {
@@ -5401,8 +4560,7 @@
         {
           "Library": {"crate_name": "similar", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.2.1"
+      ]
     },
     "slab 0.4.8": {
       "build_script_attrs": {
@@ -5415,11 +4573,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "slab",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "slab",
       "package_url": "https://github.com/tokio-rs/slab",
       "repository": {
         "Http": {
@@ -5434,8 +4589,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.8"
+      ]
     },
     "sluice 0.5.5": {
       "common_attrs": {
@@ -5446,11 +4600,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "sluice",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "sluice",
       "package_url": "https://github.com/sagebind/sluice",
       "repository": {
         "Http": {
@@ -5462,8 +4613,7 @@
         {
           "Library": {"crate_name": "sluice", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.5.5"
+      ]
     },
     "socket2 0.4.9": {
       "common_attrs": {
@@ -5481,11 +4631,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "socket2",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "socket2",
       "package_url": "https://github.com/rust-lang/socket2",
       "repository": {
         "Http": {
@@ -5497,16 +4644,12 @@
         {
           "Library": {"crate_name": "socket2", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.4.9"
+      ]
     },
     "spin 0.5.2": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "spin",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "spin",
       "package_url": "https://github.com/mvdnes/spin-rs.git",
       "repository": {
         "Http": {
@@ -5518,19 +4661,15 @@
         {
           "Library": {"crate_name": "spin", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.5.2"
+      ]
     },
     "spin 0.9.8": {
       "common_attrs": {
         "crate_features": ["once"],
         "edition": "2015"
       },
-      "library_target_name": "spin",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "spin",
       "package_url": "https://github.com/mvdnes/spin-rs.git",
       "repository": {
         "Http": {
@@ -5542,8 +4681,7 @@
         {
           "Library": {"crate_name": "spin", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.8"
+      ]
     },
     "syn 1.0.109": {
       "build_script_attrs": {},
@@ -5569,11 +4707,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "syn",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "syn",
       "package_url": "https://github.com/dtolnay/syn",
       "repository": {
         "Http": {
@@ -5588,8 +4723,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.109"
+      ]
     },
     "tinyvec 1.6.0": {
       "common_attrs": {
@@ -5599,11 +4733,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tinyvec",
       "license": "Zlib OR Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE.md",
-      "license_ids": ["Apache-2.0", "MIT", "Zlib"],
-      "name": "tinyvec",
       "package_url": "https://github.com/Lokathor/tinyvec",
       "repository": {
         "Http": {
@@ -5615,16 +4746,12 @@
         {
           "Library": {"crate_name": "tinyvec", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.6.0"
+      ]
     },
     "tinyvec_macros 0.1.1": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "tinyvec_macros",
       "license": "MIT OR Apache-2.0 OR Zlib",
       "license_file": "LICENSE-APACHE.md",
-      "license_ids": ["Apache-2.0", "MIT", "Zlib"],
-      "name": "tinyvec_macros",
       "package_url": "https://github.com/Soveu/tinyvec_macros",
       "repository": {
         "Http": {
@@ -5636,8 +4763,7 @@
         {
           "Library": {"crate_name": "tinyvec_macros", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.1"
+      ]
     },
     "tokio 1.26.0": {
       "build_script_attrs": {
@@ -6059,11 +5185,8 @@
           {"id": "tokio-macros 1.8.2", "target": "tokio_macros"}
         ]
       },
-      "library_target_name": "tokio",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tokio",
       "package_url": "https://github.com/tokio-rs/tokio",
       "repository": {
         "Http": {
@@ -6078,8 +5201,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.26.0"
+      ]
     },
     "tokio-macros 1.8.2": {
       "common_attrs": {
@@ -6090,11 +5212,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tokio_macros",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tokio-macros",
       "package_url": "https://github.com/tokio-rs/tokio",
       "repository": {
         "Http": {
@@ -6106,8 +5225,7 @@
         {
           "ProcMacro": {"crate_name": "tokio_macros", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.8.2"
+      ]
     },
     "tokio-rustls 0.23.4": {
       "common_attrs": {
@@ -6119,11 +5237,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tokio_rustls",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "tokio-rustls",
       "package_url": "https://github.com/tokio-rs/tls",
       "repository": {
         "Http": {
@@ -6135,8 +5250,7 @@
         {
           "Library": {"crate_name": "tokio_rustls", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.23.4"
+      ]
     },
     "tokio-util 0.7.7": {
       "common_attrs": {
@@ -6151,11 +5265,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tokio_util",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tokio-util",
       "package_url": "https://github.com/tokio-rs/tokio",
       "repository": {
         "Http": {
@@ -6167,16 +5278,12 @@
         {
           "Library": {"crate_name": "tokio_util", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.7.7"
+      ]
     },
     "toml_datetime 0.6.1": {
       "common_attrs": {"edition": "2021"},
-      "library_target_name": "toml_datetime",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "toml_datetime",
       "package_url": "https://github.com/toml-rs/toml",
       "repository": {
         "Http": {
@@ -6188,8 +5295,7 @@
         {
           "Library": {"crate_name": "toml_datetime", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.6.1"
+      ]
     },
     "toml_edit 0.19.4": {
       "common_attrs": {
@@ -6201,11 +5307,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "toml_edit",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "toml_edit",
       "package_url": "https://github.com/ordian/toml_edit",
       "repository": {
         "Http": {
@@ -6217,16 +5320,12 @@
         {
           "Library": {"crate_name": "toml_edit", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.19.4"
+      ]
     },
     "tower-service 0.3.2": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "tower_service",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tower-service",
       "package_url": "https://github.com/tower-rs/tower",
       "repository": {
         "Http": {
@@ -6238,8 +5337,7 @@
         {
           "Library": {"crate_name": "tower_service", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.2"
+      ]
     },
     "tracing 0.1.37": {
       "common_attrs": {
@@ -6255,11 +5353,8 @@
           {"id": "tracing-attributes 0.1.23", "target": "tracing_attributes"}
         ]
       },
-      "library_target_name": "tracing",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tracing",
       "package_url": "https://github.com/tokio-rs/tracing",
       "repository": {
         "Http": {
@@ -6271,8 +5366,7 @@
         {
           "Library": {"crate_name": "tracing", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.37"
+      ]
     },
     "tracing-attributes 0.1.23": {
       "common_attrs": {
@@ -6283,11 +5377,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tracing_attributes",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tracing-attributes",
       "package_url": "https://github.com/tokio-rs/tracing",
       "repository": {
         "Http": {
@@ -6299,8 +5390,7 @@
         {
           "ProcMacro": {"crate_name": "tracing_attributes", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.23"
+      ]
     },
     "tracing-core 0.1.30": {
       "common_attrs": {
@@ -6310,11 +5400,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tracing_core",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tracing-core",
       "package_url": "https://github.com/tokio-rs/tracing",
       "repository": {
         "Http": {
@@ -6326,8 +5413,7 @@
         {
           "Library": {"crate_name": "tracing_core", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.30"
+      ]
     },
     "tracing-futures 0.2.5": {
       "common_attrs": {
@@ -6338,11 +5424,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "tracing_futures",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "tracing-futures",
       "package_url": "https://github.com/tokio-rs/tracing",
       "repository": {
         "Http": {
@@ -6354,16 +5437,12 @@
         {
           "Library": {"crate_name": "tracing_futures", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.5"
+      ]
     },
     "try-lock 0.2.4": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "try_lock",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "try-lock",
       "package_url": "https://github.com/seanmonstar/try-lock",
       "repository": {
         "Http": {
@@ -6375,8 +5454,7 @@
         {
           "Library": {"crate_name": "try_lock", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.4"
+      ]
     },
     "typenum 1.16.0": {
       "build_script_attrs": {},
@@ -6384,11 +5462,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_main"]
       },
-      "library_target_name": "typenum",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "typenum",
       "package_url": "https://github.com/paholg/typenum",
       "repository": {
         "Http": {
@@ -6403,19 +5478,15 @@
         {
           "BuildScript": {"crate_name": "build_script_main", "crate_root": "build/main.rs"}
         }
-      ],
-      "version": "1.16.0"
+      ]
     },
     "unicode-bidi 0.3.10": {
       "common_attrs": {
         "crate_features": ["default", "hardcoded-data", "std"],
         "edition": "2018"
       },
-      "library_target_name": "unicode_bidi",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "unicode-bidi",
       "package_url": "https://github.com/servo/unicode-bidi",
       "repository": {
         "Http": {
@@ -6427,16 +5498,12 @@
         {
           "Library": {"crate_name": "unicode_bidi", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.10"
+      ]
     },
     "unicode-ident 1.0.6": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "unicode_ident",
       "license": "(MIT OR Apache-2.0) AND Unicode-DFS-2016",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT", "Unicode-DFS-2016"],
-      "name": "unicode-ident",
       "package_url": "https://github.com/dtolnay/unicode-ident",
       "repository": {
         "Http": {
@@ -6448,8 +5515,7 @@
         {
           "Library": {"crate_name": "unicode_ident", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.0.6"
+      ]
     },
     "unicode-normalization 0.1.22": {
       "common_attrs": {
@@ -6459,11 +5525,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "unicode_normalization",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "unicode-normalization",
       "package_url": "https://github.com/unicode-rs/unicode-normalization",
       "repository": {
         "Http": {
@@ -6475,16 +5538,12 @@
         {
           "Library": {"crate_name": "unicode_normalization", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.1.22"
+      ]
     },
     "untrusted 0.7.1": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "untrusted",
       "license": "ISC",
       "license_file": "LICENSE.txt",
-      "license_ids": ["ISC"],
-      "name": "untrusted",
       "package_url": "https://github.com/briansmith/untrusted",
       "repository": {
         "Http": {
@@ -6496,16 +5555,12 @@
         {
           "Library": {"crate_name": "untrusted", "crate_root": "src/untrusted.rs"}
         }
-      ],
-      "version": "0.7.1"
+      ]
     },
     "untrusted 0.9.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "untrusted",
       "license": "ISC",
       "license_file": "LICENSE.txt",
-      "license_ids": ["ISC"],
-      "name": "untrusted",
       "package_url": "https://github.com/briansmith/untrusted",
       "repository": {
         "Http": {
@@ -6517,8 +5572,7 @@
         {
           "Library": {"crate_name": "untrusted", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.0"
+      ]
     },
     "url 2.3.1": {
       "common_attrs": {
@@ -6530,11 +5584,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "url",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "url",
       "package_url": "https://github.com/servo/rust-url",
       "repository": {
         "Http": {
@@ -6546,8 +5597,7 @@
         {
           "Library": {"crate_name": "url", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "2.3.1"
+      ]
     },
     "value-bag 1.0.0-alpha.9": {
       "build_script_attrs": {
@@ -6562,11 +5612,8 @@
           {"id": "ctor 0.1.26", "target": "ctor"}
         ]
       },
-      "library_target_name": "value_bag",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "value-bag",
       "package_url": "https://github.com/sval-rs/value-bag",
       "repository": {
         "Http": {
@@ -6581,16 +5628,12 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.0-alpha.9"
+      ]
     },
     "vcpkg 0.2.15": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "vcpkg",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "vcpkg",
       "package_url": "https://github.com/mcgoo/vcpkg-rs",
       "repository": {
         "Http": {
@@ -6602,16 +5645,12 @@
         {
           "Library": {"crate_name": "vcpkg", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.15"
+      ]
     },
     "version_check 0.9.4": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "version_check",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "version_check",
       "package_url": "https://github.com/SergioBenitez/version_check",
       "repository": {
         "Http": {
@@ -6623,16 +5662,12 @@
         {
           "Library": {"crate_name": "version_check", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.9.4"
+      ]
     },
     "waker-fn 1.1.0": {
       "common_attrs": {"edition": "2018"},
-      "library_target_name": "waker_fn",
       "license": "Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "waker-fn",
       "package_url": "https://github.com/stjepang/waker-fn",
       "repository": {
         "Http": {
@@ -6644,8 +5679,7 @@
         {
           "Library": {"crate_name": "waker_fn", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "1.1.0"
+      ]
     },
     "want 0.3.0": {
       "common_attrs": {
@@ -6655,11 +5689,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "want",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "want",
       "package_url": "https://github.com/seanmonstar/want",
       "repository": {
         "Http": {
@@ -6671,19 +5702,15 @@
         {
           "Library": {"crate_name": "want", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.0"
+      ]
     },
     "wasi 0.11.0+wasi-snapshot-preview1": {
       "common_attrs": {
         "crate_features": ["default", "std"],
         "edition": "2018"
       },
-      "library_target_name": "wasi",
       "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasi",
       "package_url": "https://github.com/bytecodealliance/wasi",
       "repository": {
         "Http": {
@@ -6695,8 +5722,7 @@
         {
           "Library": {"crate_name": "wasi", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.11.0+wasi-snapshot-preview1"
+      ]
     },
     "wasm-bindgen 0.2.84": {
       "build_script_attrs": {},
@@ -6711,11 +5737,8 @@
           {"id": "wasm-bindgen-macro 0.2.84", "target": "wasm_bindgen_macro"}
         ]
       },
-      "library_target_name": "wasm_bindgen",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen",
       "package_url": "https://github.com/rustwasm/wasm-bindgen",
       "repository": {
         "Http": {
@@ -6730,8 +5753,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.2.84"
+      ]
     },
     "wasm-bindgen-backend 0.2.84": {
       "common_attrs": {
@@ -6747,11 +5769,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "wasm_bindgen_backend",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen-backend",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/backend",
       "repository": {
         "Http": {
@@ -6763,8 +5782,7 @@
         {
           "Library": {"crate_name": "wasm_bindgen_backend", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.84"
+      ]
     },
     "wasm-bindgen-futures 0.4.34": {
       "common_attrs": {
@@ -6782,11 +5800,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "wasm_bindgen_futures",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen-futures",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/futures",
       "repository": {
         "Http": {
@@ -6798,8 +5813,7 @@
         {
           "Library": {"crate_name": "wasm_bindgen_futures", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.4.34"
+      ]
     },
     "wasm-bindgen-macro 0.2.84": {
       "common_attrs": {
@@ -6810,11 +5824,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "wasm_bindgen_macro",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen-macro",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/macro",
       "repository": {
         "Http": {
@@ -6826,8 +5837,7 @@
         {
           "ProcMacro": {"crate_name": "wasm_bindgen_macro", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.84"
+      ]
     },
     "wasm-bindgen-macro-support 0.2.84": {
       "common_attrs": {
@@ -6841,11 +5851,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "wasm_bindgen_macro_support",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen-macro-support",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/macro-support",
       "repository": {
         "Http": {
@@ -6857,8 +5864,7 @@
         {
           "Library": {"crate_name": "wasm_bindgen_macro_support", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.2.84"
+      ]
     },
     "wasm-bindgen-shared 0.2.84": {
       "build_script_attrs": {"links": "wasm_bindgen"},
@@ -6866,11 +5872,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "wasm_bindgen_shared",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "wasm-bindgen-shared",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/shared",
       "repository": {
         "Http": {
@@ -6885,8 +5888,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.2.84"
+      ]
     },
     "web-sys 0.3.61": {
       "common_attrs": {
@@ -6918,11 +5920,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "web_sys",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "web-sys",
       "package_url": "https://github.com/rustwasm/wasm-bindgen/tree/master/crates/web-sys",
       "repository": {
         "Http": {
@@ -6934,8 +5933,7 @@
         {
           "Library": {"crate_name": "web_sys", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.61"
+      ]
     },
     "webpki 0.22.0": {
       "common_attrs": {
@@ -6946,9 +5944,7 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "webpki",
       "license_file": "LICENSE",
-      "name": "webpki",
       "package_url": "https://github.com/briansmith/webpki",
       "repository": {
         "Http": {
@@ -6960,8 +5956,7 @@
         {
           "Library": {"crate_name": "webpki", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.22.0"
+      ]
     },
     "webpki-roots 0.22.6": {
       "common_attrs": {
@@ -6970,11 +5965,8 @@
         ],
         "edition": "2018"
       },
-      "library_target_name": "webpki_roots",
       "license": "MPL-2.0",
       "license_file": "LICENSE",
-      "license_ids": ["MPL-2.0"],
-      "name": "webpki-roots",
       "package_url": "https://github.com/rustls/webpki-roots",
       "repository": {
         "Http": {
@@ -6989,8 +5981,7 @@
         {
           "Binary": {"crate_name": "process_cert", "crate_root": "src/bin/process_cert.rs"}
         }
-      ],
-      "version": "0.22.6"
+      ]
     },
     "wepoll-ffi 0.1.2": {
       "build_script_attrs": {
@@ -7003,11 +5994,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "wepoll_ffi",
       "license": "MIT OR Apache-2.0 OR BSD-2-Clause",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "BSD-2-Clause", "MIT"],
-      "name": "wepoll-ffi",
       "package_url": "https://github.com/aclysma/wepoll-ffi",
       "repository": {
         "Http": {
@@ -7022,8 +6010,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.1.2"
+      ]
     },
     "winapi 0.3.9": {
       "build_script_attrs": {},
@@ -7061,11 +6048,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "winapi",
       "license": "MIT/Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "winapi",
       "package_url": "https://github.com/retep998/winapi-rs",
       "repository": {
         "Http": {
@@ -7080,8 +6064,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.3.9"
+      ]
     },
     "winapi-i686-pc-windows-gnu 0.4.0": {
       "build_script_attrs": {},
@@ -7089,10 +6072,7 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "winapi_i686_pc_windows_gnu",
       "license": "MIT/Apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "winapi-i686-pc-windows-gnu",
       "package_url": "https://github.com/retep998/winapi-rs",
       "repository": {
         "Http": {
@@ -7107,8 +6087,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.0"
+      ]
     },
     "winapi-x86_64-pc-windows-gnu 0.4.0": {
       "build_script_attrs": {},
@@ -7116,10 +6095,7 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "winapi_x86_64_pc_windows_gnu",
       "license": "MIT/Apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "winapi-x86_64-pc-windows-gnu",
       "package_url": "https://github.com/retep998/winapi-rs",
       "repository": {
         "Http": {
@@ -7134,8 +6110,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.4.0"
+      ]
     },
     "windows-sys 0.42.0": {
       "common_attrs": {
@@ -7199,11 +6174,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "windows_sys",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows-sys",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7215,8 +6187,7 @@
         {
           "Library": {"crate_name": "windows_sys", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.42.0"
+      ]
     },
     "windows-sys 0.45.0": {
       "common_attrs": {
@@ -7246,11 +6217,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "windows_sys",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows-sys",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7262,8 +6230,7 @@
         {
           "Library": {"crate_name": "windows_sys", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.45.0"
+      ]
     },
     "windows-sys 0.52.0": {
       "common_attrs": {
@@ -7273,11 +6240,8 @@
         ],
         "edition": "2021"
       },
-      "library_target_name": "windows_sys",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows-sys",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7289,8 +6253,7 @@
         {
           "Library": {"crate_name": "windows_sys", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.52.0"
+      ]
     },
     "windows-targets 0.42.1": {
       "common_attrs": {
@@ -7337,11 +6300,8 @@
         },
         "edition": "2018"
       },
-      "library_target_name": "windows_targets",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows-targets",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7353,8 +6313,7 @@
         {
           "Library": {"crate_name": "windows_targets", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows-targets 0.52.6": {
       "common_attrs": {
@@ -7389,11 +6348,8 @@
         },
         "edition": "2021"
       },
-      "library_target_name": "windows_targets",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows-targets",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7405,8 +6361,7 @@
         {
           "Library": {"crate_name": "windows_targets", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_aarch64_gnullvm 0.42.1": {
       "build_script_attrs": {},
@@ -7414,11 +6369,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_aarch64_gnullvm",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_aarch64_gnullvm",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7433,8 +6385,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_aarch64_gnullvm 0.52.6": {
       "build_script_attrs": {},
@@ -7442,11 +6393,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_aarch64_gnullvm",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_aarch64_gnullvm",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7461,8 +6409,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_aarch64_msvc 0.42.1": {
       "build_script_attrs": {},
@@ -7470,11 +6417,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_aarch64_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_aarch64_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7489,8 +6433,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_aarch64_msvc 0.52.6": {
       "build_script_attrs": {},
@@ -7498,11 +6441,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_aarch64_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_aarch64_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7517,8 +6457,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_i686_gnu 0.42.1": {
       "build_script_attrs": {},
@@ -7526,11 +6465,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_i686_gnu",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_i686_gnu",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7545,8 +6481,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_i686_gnu 0.52.6": {
       "build_script_attrs": {},
@@ -7554,11 +6489,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_i686_gnu",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_i686_gnu",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7573,8 +6505,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_i686_gnullvm 0.52.6": {
       "build_script_attrs": {},
@@ -7582,11 +6513,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_i686_gnullvm",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_i686_gnullvm",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7601,8 +6529,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_i686_msvc 0.42.1": {
       "build_script_attrs": {},
@@ -7610,11 +6537,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_i686_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_i686_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7629,8 +6553,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_i686_msvc 0.52.6": {
       "build_script_attrs": {},
@@ -7638,11 +6561,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_i686_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_i686_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7657,8 +6577,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_x86_64_gnu 0.42.1": {
       "build_script_attrs": {},
@@ -7666,11 +6585,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_gnu",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_gnu",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7685,8 +6601,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_x86_64_gnu 0.52.6": {
       "build_script_attrs": {},
@@ -7694,11 +6609,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_gnu",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_gnu",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7713,8 +6625,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_x86_64_gnullvm 0.42.1": {
       "build_script_attrs": {},
@@ -7722,11 +6633,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_gnullvm",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_gnullvm",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7741,8 +6649,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_x86_64_gnullvm 0.52.6": {
       "build_script_attrs": {},
@@ -7750,11 +6657,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_gnullvm",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_gnullvm",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7769,8 +6673,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "windows_x86_64_msvc 0.42.1": {
       "build_script_attrs": {},
@@ -7778,11 +6681,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7797,8 +6697,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.42.1"
+      ]
     },
     "windows_x86_64_msvc 0.52.6": {
       "build_script_attrs": {},
@@ -7806,11 +6705,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "windows_x86_64_msvc",
       "license": "MIT OR Apache-2.0",
       "license_file": "license-apache-2.0",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "windows_x86_64_msvc",
       "package_url": "https://github.com/microsoft/windows-rs",
       "repository": {
         "Http": {
@@ -7825,19 +6721,15 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.52.6"
+      ]
     },
     "winnow 0.3.3": {
       "common_attrs": {
         "crate_features": ["alloc", "default", "std"],
         "edition": "2021"
       },
-      "library_target_name": "winnow",
       "license": "MIT",
       "license_file": "LICENSE-MIT",
-      "license_ids": ["MIT"],
-      "name": "winnow",
       "package_url": "https://github.com/winnow-rs/winnow",
       "repository": {
         "Http": {
@@ -7849,8 +6741,7 @@
         {
           "Library": {"crate_name": "winnow", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.3.3"
+      ]
     },
     "winreg 0.10.1": {
       "build_script_attrs": {},
@@ -7861,11 +6752,8 @@
         "edition": "2015",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "winreg",
       "license": "MIT",
       "license_file": "LICENSE",
-      "license_ids": ["MIT"],
-      "name": "winreg",
       "package_url": "https://github.com/gentoo90/winreg-rs",
       "repository": {
         "Http": {
@@ -7880,8 +6768,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "0.10.1"
+      ]
     }
   },
   "direct_deps": [

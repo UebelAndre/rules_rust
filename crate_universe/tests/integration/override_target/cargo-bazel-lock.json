@@ -1,6 +1,5 @@
 {
-  "checksum": "4ff3f97a6c78dcc46f39517eacbd6b14b4579e9fb6ebdcdc0b0312eb342da0d2",
-  "conditions": {},
+  "checksum": "5fa15ee81edf7f424434c20e271234f377e44b062a8f4339e076242009887759",
   "crates": {
     "anyhow 1.0.104": {
       "build_script_attrs": {},
@@ -9,11 +8,8 @@
         "edition": "2021",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "anyhow",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "anyhow",
       "package_url": "https://github.com/dtolnay/anyhow",
       "repository": {
         "Http": {
@@ -28,8 +24,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.104"
+      ]
     },
     "direct-cargo-bazel-deps 0.0.1": {
       "common_attrs": {
@@ -42,22 +37,16 @@
           {"id": "paste 1.0.15", "target": "paste"}
         ]
       },
-      "library_target_name": "direct_cargo_bazel_deps",
-      "name": "direct-cargo-bazel-deps",
       "repository": null,
       "targets": [
         {
           "Library": {"crate_name": "direct_cargo_bazel_deps", "crate_root": ".direct_cargo_bazel_deps.rs"}
         }
-      ],
-      "version": "0.0.1"
+      ]
     },
     "foo 0.0.0": {
       "common_attrs": {"edition": "2015"},
-      "library_target_name": "foo",
       "license": "CC0-1.0",
-      "license_ids": ["CC0-1.0"],
-      "name": "foo",
       "repository": {
         "Http": {
           "sha256": "f7dbb6acfeff1d490fba693a402456f76b344fea77a5e7cae43b5970c3332b8f",
@@ -68,8 +57,7 @@
         {
           "Library": {"crate_name": "foo", "crate_root": "src/lib.rs"}
         }
-      ],
-      "version": "0.0.0"
+      ]
     },
     "paste 1.0.15": {
       "build_script_attrs": {},
@@ -77,11 +65,8 @@
         "edition": "2018",
         "extra_deps": [":build_script_build"]
       },
-      "library_target_name": "paste",
       "license": "MIT OR Apache-2.0",
       "license_file": "LICENSE-APACHE",
-      "license_ids": ["Apache-2.0", "MIT"],
-      "name": "paste",
       "package_url": "https://github.com/dtolnay/paste",
       "repository": {
         "Http": {
@@ -96,8 +81,7 @@
         {
           "BuildScript": {"crate_name": "build_script_build", "crate_root": "build.rs"}
         }
-      ],
-      "version": "1.0.15"
+      ]
     }
   },
   "direct_deps": ["anyhow 1.0.104", "foo 0.0.0", "paste 1.0.15"],

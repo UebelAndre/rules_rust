@@ -8,7 +8,7 @@ use clap::Parser;
 
 use crate::config::Config;
 use crate::context::Context;
-use crate::lockfile::{Digest, Provenance};
+use crate::lockfile::{parse_lockfile, Digest, Provenance};
 use crate::metadata::Cargo;
 use crate::splicing::SplicingManifest;
 
@@ -50,7 +50,7 @@ pub fn query(opt: QueryOptions) -> Result<()> {
     };
 
     // Deserialize it so we can easily compare it with
-    let lockfile: Context = match serde_json::from_str(&content) {
+    let lockfile: Context = match parse_lockfile(&content) {
         Ok(ctx) => ctx,
         Err(_) => bail!("Could not load lockfile"),
     };
