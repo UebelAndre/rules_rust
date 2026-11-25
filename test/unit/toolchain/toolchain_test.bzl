@@ -6,7 +6,7 @@ load("@rules_rust_toolchain_test_target_json//:defs.bzl", "TARGET_JSON")
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
 load("@rules_testing//lib:truth.bzl", "matching")
 load("@rules_testing//lib:util.bzl", "util")
-load("//rust:defs.bzl", "rust_lto_flag")
+load("//rust:defs.bzl", "rust_library", "rust_lto_flag")
 load("//rust:rust_common.bzl", "RustToolchainInfo")
 load("//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")
 load("//rust/platform:triple.bzl", "triple")
@@ -166,6 +166,55 @@ _toolchain_missing_a_setting = rule(
     } | _PROCESS_WRAPPER_ATTRS,
 )
 
+def _toolchain_without_std_test_impl(env, target):
+    """A toolchain with no `rust_std` has no standard library to search, link or instrument."""
+    toolchain_info = target[platform_common.ToolchainInfo]
+
+    env.expect.that_collection(toolchain_info.rust_std.to_list()).contains_exactly([])
+    env.expect.that_collection(toolchain_info.rust_std_paths.to_list()).contains_exactly([])
+    env.expect.where(
+        detail = "rust_std_dylib should be None",
+    ).that_bool(toolchain_info.rust_std_dylib == None).equals(True)
+    env.expect.that_bool(toolchain_info.coverage_supported).equals(False)
+    env.expect.where(
+        detail = "libstd_and_allocator_ccinfo should be None",
+    ).that_bool(toolchain_info.libstd_and_allocator_ccinfo == None).equals(True)
+    env.expect.where(
+        detail = "the sysroot is still generated, for the tools in it",
+    ).that_bool(toolchain_info.sysroot_anchor != None).equals(True)
+
+def _rust_std_owns_target_lib_test_impl(env, target):
+    """A `rust_std` built in the workspace lands in `lib/rustlib/<triple>/lib`, and `rustc_lib`'s copy of the distribution's standard library stays out of it."""
+    toolchain_info = target[platform_common.ToolchainInfo]
+
+    sysroot = toolchain_info.sysroot
+    relative = [
+        file.path[len(sysroot) + 1:]
+        for file in toolchain_info.sysroot_files.to_list()
+        if file.path.startswith(sysroot + "/")
+    ]
+    env.expect.that_collection(relative).contains_exactly([
+        "bin/mock_rustc.exe",
+        "lib/librustc_driver-mock.so",
+        "lib/rustlib/toolchain-test-triple/lib/libcore-built.rlib",
+        "rust.sysroot",
+    ])
+
+def _crate_built_without_std_test_impl(env, target):
+    """A crate built with such a toolchain gets `core` from `deps` and no standard library search path."""
+    actions = [action for action in target.actions if action.mnemonic == "Rustc"]
+    env.expect.that_collection(actions).has_size(1)
+    argv = actions[0].argv
+    env.expect.where(
+        detail = "unexpected library search path in {}".format(argv),
+    ).that_bool("-L" in argv).equals(False)
+    env.expect.where(
+        detail = "`core` comes from `deps`: {}".format(argv),
+    ).that_bool(any([arg.startswith("--extern=core=") for arg in argv])).equals(True)
+    env.expect.where(
+        detail = "the sysroot is still passed, for the tools in it: {}".format(argv),
+    ).that_bool(any([arg.startswith("--sysroot=") for arg in argv])).equals(True)
+
 def _define_shared_targets():
     util.helper_target(
         bool_flag,
@@ -207,6 +256,126 @@ def _define_shared_targets():
         out = "mock_rustdoc.exe",
         content = [],
         is_executable = True,
+    )
+
+    # A toolchain without a standard library, which `crate_built_without_std_test`
+    # puts ahead of the registered ones.
+    util.helper_target(
+        rust_toolchain,
+        name = "rust_no_std_toolchain",
+        binary_ext = "",
+        dylib_ext = ".so",
+        exec_triple = "x86_64-unknown-none",
+        rust_doc = ":mock_rustdoc",
+        rustc = ":mock_rustc",
+        linker = ":mock_rust_lld",
+        staticlib_ext = ".a",
+        stdlib_linkflags = [],
+        target_triple = "toolchain-test-triple",
+    )
+    util.helper_target(
+        native.toolchain,
+        name = "no_std_toolchain",
+        toolchain = ":rust_no_std_toolchain",
+        toolchain_type = "//rust:toolchain_type",
+    )
+
+def _toolchain_without_std_test(name):
+    analysis_test(
+        name = name,
+        impl = _toolchain_without_std_test_impl,
+        target = ":rust_no_std_toolchain",
+    )
+
+def _crate_built_without_std_test(name):
+    # A crate built with the toolchain without a standard library, which
+    # brings its own `core`.
+    util.helper_target(
+        write_file,
+        name = name + "_core_src",
+        out = name + "_core.rs",
+        content = ["#![no_std]"],
+    )
+    util.helper_target(
+        rust_library,
+        name = name + "_core",
+        srcs = [":" + name + "_core_src"],
+        crate_name = "core",
+        edition = "2021",
+    )
+    util.helper_target(
+        write_file,
+        name = name + "_crate_src",
+        out = name + "_crate.rs",
+        content = ["#![no_std]"],
+    )
+    util.helper_target(
+        rust_library,
+        name = name + "_crate",
+        srcs = [":" + name + "_crate_src"],
+        edition = "2021",
+        deps = [":" + name + "_core"],
+    )
+    analysis_test(
+        name = name,
+        impl = _crate_built_without_std_test_impl,
+        target = ":" + name + "_crate",
+        config_settings = {
+            "//command_line_option:extra_toolchains": [str(Label("//test/unit/toolchain:no_std_toolchain"))],
+        },
+    )
+
+def _rust_std_owns_target_lib_test(name):
+    # A standard library built in the workspace, for a toolchain whose
+    # compiler libraries carry the distribution's own, as a host compiler's do.
+    util.helper_target(
+        write_file,
+        name = name + "_built_core",
+        out = "libcore-built.rlib",
+        content = [],
+    )
+    util.helper_target(
+        rust_stdlib_filegroup,
+        name = name + "_built_std_libs",
+        srcs = [":" + name + "_built_core"],
+    )
+    util.helper_target(
+        write_file,
+        name = name + "_distribution_rustc_driver",
+        out = "lib/librustc_driver-mock.so",
+        content = [],
+    )
+    util.helper_target(
+        write_file,
+        name = name + "_distribution_std_rmeta",
+        out = "lib/rustlib/toolchain-test-triple/lib/libstd-distribution.rmeta",
+        content = [],
+    )
+    util.helper_target(
+        native.filegroup,
+        name = name + "_distribution_rustc_lib",
+        srcs = [
+            ":" + name + "_distribution_rustc_driver",
+            ":" + name + "_distribution_std_rmeta",
+        ],
+    )
+    util.helper_target(
+        rust_toolchain,
+        name = name + "_toolchain",
+        binary_ext = "",
+        dylib_ext = ".so",
+        exec_triple = "x86_64-unknown-none",
+        rust_std = ":" + name + "_built_std_libs",
+        rustc = ":mock_rustc",
+        rustc_lib = ":" + name + "_distribution_rustc_lib",
+        staticlib_ext = ".a",
+        stdlib_linkflags = [],
+        target_triple = "toolchain-test-triple",
+    )
+    analysis_test(
+        name = name,
+        impl = _rust_std_owns_target_lib_test_impl,
+        target = ":" + name + "_toolchain",
     )
 
 def _toolchain_specifies_target_triple_test(name):
@@ -438,5 +607,8 @@ def toolchain_test_suite(name):
             _toolchain_location_expands_extra_rustc_flags_test,
             _toolchain_uses_custom_lto_flag_test,
             _std_libs_support_srcs_outside_package_test,
+            _toolchain_without_std_test,
+            _crate_built_without_std_test,
+            _rust_std_owns_target_lib_test,
         ],
     )
