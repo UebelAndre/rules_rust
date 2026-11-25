@@ -1,12 +1,18 @@
 """Unit tests for rust toolchains."""
 
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@rules_rust_toolchain_test_target_json//:defs.bzl", "TARGET_JSON")
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
+load("@rules_testing//lib:truth.bzl", "matching")
 load("@rules_testing//lib:util.bzl", "util")
 load("//rust:defs.bzl", "rust_lto_flag")
+load("//rust:rust_common.bzl", "RustToolchainInfo")
 load("//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")
 load("//rust/platform:triple.bzl", "triple")
+
+# buildifier: disable=bzl-visibility
+load("//rust/private:providers.bzl", "RUST_TOOLCHAIN_SETTINGS", "rust_toolchain_info_fields")
 
 def _toolchain_specifies_target_triple_test_impl(env, target):
     toolchain_info = target[platform_common.ToolchainInfo]
@@ -75,7 +81,77 @@ def _std_libs_support_srcs_outside_package_test_impl(env, target):
     a_symlink = symlinks[1].outputs.to_list()[0]
     env.expect.that_file(a_symlink).short_path_equals(target.label.package + "/libcore.a")
 
+def _toolchain_info_is_carried_by_toolchain_info_test_impl(env, target):
+    """`rust_toolchain` returns a `RustToolchainInfo`, and its `ToolchainInfo` carries the same data.
+
+    Rules outside `rules_rust` read the fields off
+    `ctx.toolchains["@rules_rust//rust:toolchain_type"]`, so every field of the
+    provider is on the `ToolchainInfo` too, with the provider itself as
+    `rust_toolchain_info`.
+    """
+    info = target[RustToolchainInfo]
+    toolchain = target[platform_common.ToolchainInfo]
+    env.expect.where(
+        detail = "`ToolchainInfo.rust_toolchain_info` should be the `RustToolchainInfo`",
+    ).that_bool(info == toolchain.rust_toolchain_info).equals(True)
+    for field, value in rust_toolchain_info_fields(info).items():
+        env.expect.where(
+            detail = "`ToolchainInfo` lacks `{}`".format(field),
+        ).that_bool(hasattr(toolchain, field)).equals(True)
+        env.expect.where(
+            detail = "`ToolchainInfo.{}` should equal the provider's".format(field),
+        ).that_bool(value == getattr(toolchain, field, None)).equals(True)
+
+def _toolchain_info_rejects_another_setting_test_impl(env, target):
+    env.expect.that_target(target).failures().contains_predicate(
+        matching.str_matches("only a rule whose `_codegen_units` is `"),
+    )
+
+def _toolchain_info_rejects_a_missing_setting_test_impl(env, target):
+    env.expect.that_target(target).failures().contains_predicate(
+        matching.str_matches("only a rule with the attribute `_no_std` (defaulting to `"),
+    )
+
+# The targets these tests analyze fail in every configuration, so outside the
+# tests they are incompatible rather than broken: `manual` keeps them out of
+# wildcard builds, but `cquery` and `aquery` analyze them all the same. The
+# tests flip this flag through their transition.
+_NEGATIVE_TESTS_FLAG = Label("//test/unit/toolchain:negative_toolchain_tests")
+
+def _construct_toolchain_info_impl(ctx):
+    """A rule which is not `rust_toolchain` constructing a `RustToolchainInfo`."""
+    return [RustToolchainInfo(ctx = ctx)]
+
+_toolchain_reading_another_setting = rule(
+    implementation = _construct_toolchain_info_impl,
+    attrs = {
+        name: attr.label(default = setting)
+        for name, setting in RUST_TOOLCHAIN_SETTINGS.items()
+    } | {
+        "_codegen_units": attr.label(default = Label("//rust/settings:pipelined_compilation")),
+    },
+)
+
+_toolchain_missing_a_setting = rule(
+    implementation = _construct_toolchain_info_impl,
+    attrs = {
+        name: attr.label(default = setting)
+        for name, setting in RUST_TOOLCHAIN_SETTINGS.items()
+        if name != "_no_std"
+    },
+)
+
 def _define_shared_targets():
+    util.helper_target(
+        bool_flag,
+        name = _NEGATIVE_TESTS_FLAG.name,
+        build_setting_default = False,
+    )
+    util.helper_target(
+        native.config_setting,
+        name = "negative_toolchain_tests_enabled",
+        flag_values = {str(_NEGATIVE_TESTS_FLAG): "True"},
+    )
     util.helper_target(
         native.filegroup,
         name = "stdlib_srcs",
@@ -254,6 +330,57 @@ def _std_libs_support_srcs_outside_package_test(name):
         target = ":" + name + "_std_libs",
     )
 
+def _negative_toolchain_target(rule, name):
+    util.helper_target(
+        rule,
+        name = name,
+        target_compatible_with = select({
+            ":negative_toolchain_tests_enabled": [],
+            "//conditions:default": ["@platforms//:incompatible"],
+        }),
+    )
+
+def _toolchain_info_is_carried_by_toolchain_info_test(name):
+    util.helper_target(
+        rust_toolchain,
+        name = name + "_toolchain",
+        binary_ext = "",
+        dylib_ext = ".so",
+        exec_triple = "x86_64-unknown-none",
+        rust_doc = ":mock_rustdoc",
+        rust_std = ":std_libs",
+        rustc = ":mock_rustc",
+        linker = ":mock_rust_lld",
+        staticlib_ext = ".a",
+        stdlib_linkflags = [],
+        target_triple = "toolchain-test-triple",
+    )
+    analysis_test(
+        name = name,
+        impl = _toolchain_info_is_carried_by_toolchain_info_test_impl,
+        target = ":" + name + "_toolchain",
+    )
+
+def _toolchain_info_rejects_another_setting_test(name):
+    _negative_toolchain_target(_toolchain_reading_another_setting, name + "_toolchain")
+    analysis_test(
+        name = name,
+        impl = _toolchain_info_rejects_another_setting_test_impl,
+        target = ":" + name + "_toolchain",
+        expect_failure = True,
+        config_settings = {str(_NEGATIVE_TESTS_FLAG): True},
+    )
+
+def _toolchain_info_rejects_a_missing_setting_test(name):
+    _negative_toolchain_target(_toolchain_missing_a_setting, name + "_toolchain")
+    analysis_test(
+        name = name,
+        impl = _toolchain_info_rejects_a_missing_setting_test_impl,
+        target = ":" + name + "_toolchain",
+        expect_failure = True,
+        config_settings = {str(_NEGATIVE_TESTS_FLAG): True},
+    )
+
 def toolchain_test_suite(name):
     """Entry-point macro called from the BUILD file.
 
@@ -265,6 +392,9 @@ def toolchain_test_suite(name):
     test_suite(
         name = name,
         tests = [
+            _toolchain_info_is_carried_by_toolchain_info_test,
+            _toolchain_info_rejects_another_setting_test,
+            _toolchain_info_rejects_a_missing_setting_test,
             _toolchain_specifies_target_triple_test,
             _toolchain_specifies_target_json_test,
             _toolchain_specifies_inline_target_json_test,

@@ -166,6 +166,7 @@ stardoc(
     symbol_names = [
         "CrateInfo",
         "DepInfo",
+        "RustToolchainInfo",
         "StdLibInfo",
     ],
     deps = [":all_docs"],

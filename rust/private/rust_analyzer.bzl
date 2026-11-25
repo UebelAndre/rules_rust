@@ -40,7 +40,7 @@ load(
     "derive_sysroot",
     "symlink_sysroot_bin",
 )
-load("//rust/private:utils.bzl", "dedent", "rlocationpath")
+load("//rust/private:utils.bzl", "dedent", "find_toolchain", "rlocationpath")
 
 def _accumulate_rust_analyzer_info(dep_infos_to_accumulate, label_index_to_accumulate, dep):
     if dep == None:
@@ -130,7 +130,7 @@ def _rust_analyzer_aspect_impl(target, ctx):
     # including targets of platforms with no Rust toolchain. Those are not
     # Rust crates and are skipped above, but a crate reached in a
     # configuration without a toolchain cannot be described either.
-    toolchain = ctx.toolchains[rust_common.toolchain_type]
+    toolchain = find_toolchain(ctx)
     if not toolchain:
         return []
 
@@ -490,7 +490,7 @@ This follows `cc_toolchain_alias` from `rules_cc`.
 
 def _rust_analyzer_detect_sysroot_impl(ctx):
     toolchain = ctx.toolchains[rust_common.rust_analyzer_toolchain_type]
-    rust_toolchain = ctx.toolchains[rust_common.toolchain_type]
+    rust_toolchain = find_toolchain(ctx)
 
     if not toolchain.sysroot_src:
         fail((

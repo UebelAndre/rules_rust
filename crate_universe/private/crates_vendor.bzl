@@ -7,6 +7,9 @@ load("//crate_universe/private:urls.bzl", "CARGO_BAZEL_LABEL")
 load("//rust:defs.bzl", "rust_common")
 load("//rust/platform:triple_mappings.bzl", "SUPPORTED_PLATFORM_TRIPLES")
 
+# buildifier: disable=bzl-visibility
+load("//rust/private:utils.bzl", "find_toolchain")
+
 _UNIX_WRAPPER = """\
 #!/usr/bin/env bash
 
@@ -397,7 +400,7 @@ def _crates_vendor_impl(ctx):
     # Vendoring needs only Cargo, as cargo-bazel stands in for rustc and reads
     # the `rustc --print=cfg` tables of Cargo's release. The `rust_toolchain`
     # is only a fallback source of `cargo`.
-    rust_toolchain = ctx.toolchains[rust_common.toolchain_type]
+    rust_toolchain = find_toolchain(ctx)
     cargo = find_cargo(ctx, rust_toolchain)
     if not cargo.cargo:
         fail("{}: no `cargo_toolchain` is registered for the current platform and the `rust_toolchain` has no `cargo`".format(ctx.label))
