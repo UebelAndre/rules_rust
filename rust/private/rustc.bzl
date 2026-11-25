@@ -2171,7 +2171,7 @@ def rustc_compile_action(
     # The bootstrap process wrapper has to come out of a single `rustc`
     # invocation. A separate C++ link would also need the Rust allocator
     # libraries, and building those needs the bootstrap process wrapper.
-    if _runs_rustc_directly(ctx):
+    if _runs_rustc_directly(ctx, toolchain):
         experimental_use_cc_common_link = False
 
     dep_info, build_info, linkstamps = collect_deps(
@@ -2320,7 +2320,7 @@ def rustc_compile_action(
 
     # The bootstrap process wrapper is built by running `rustc` directly, so
     # nothing expands `${pwd}`-style placeholders for that action.
-    runs_rustc_directly = _runs_rustc_directly(ctx)
+    runs_rustc_directly = _runs_rustc_directly(ctx, toolchain)
 
     args, env_from_args = construct_arguments(
         ctx = ctx,
@@ -2432,39 +2432,41 @@ def rustc_compile_action(
     if use_split_debuginfo:
         action_outputs.append(dwo_outputs)  # buildifier: disable=uninitialized
 
-    if ctx.executable._process_wrapper:
+    # The process wrapper comes from the toolchain. A `rust_toolchain` carries
+    # it; a `rust_bootstrap_toolchain`, which the process wrapper and the
+    # crates it is made of are built with, carries none, and the
+    # `rust_bootstrap_*` rules bring the bootstrap process wrapper themselves.
+    if not toolchain._bootstrapping:
         rustc_inputs = depset([ctx.version_file, ctx.info_file], transitive = [compile_inputs]) if args.uses_stamp else compile_inputs
 
-        # Run as normal
         ctx.actions.run(
-            executable = ctx.executable._process_wrapper,
+            executable = toolchain.process_wrapper,
             inputs = rustc_inputs,
             outputs = action_outputs,
             env = env,
             arguments = args.all,
             mnemonic = "Rustc",
             progress_message = "Compiling Rust {} %{{label}} (Rustc)".format(crate_info.type),
-            toolchain = "@rules_rust//rust:toolchain_type",
+            toolchain = toolchain.toolchain_type,
             resource_set = get_rustc_resource_set(toolchain),
             execution_requirements = _execution_requirements(args),
         )
         if args_metadata:
             metadata_inputs = depset([ctx.version_file, ctx.info_file], transitive = [compile_inputs]) if args_metadata.uses_stamp else compile_inputs
             ctx.actions.run(
-                executable = ctx.executable._process_wrapper,
+                executable = toolchain.process_wrapper,
                 inputs = metadata_inputs,
                 outputs = [build_metadata] + [x for x in [rustc_rmeta_output] if x],
                 env = env,
                 arguments = args_metadata.all,
                 mnemonic = "RustcMetadata",
                 progress_message = "Compiling Rust metadata {} %{{label}} (RustcMetadata)".format(crate_info.type),
-                toolchain = "@rules_rust//rust:toolchain_type",
+                toolchain = toolchain.toolchain_type,
                 execution_requirements = _execution_requirements(args_metadata),
             )
-    elif hasattr(ctx.executable, "_bootstrap_process_wrapper"):
-        # Run without process_wrapper
+    else:
         if build_env_files or build_flags_files or args.uses_stamp or build_metadata:
-            fail("build_env_files, build_flags_files, stamp, build_metadata are not supported when building without process_wrapper")
+            fail("build_env_files, build_flags_files, stamp, build_metadata are not supported when building with a `rust_bootstrap_toolchain`")
         if runs_rustc_directly:
             bootstrap_executable = toolchain.rustc
             bootstrap_arguments = [args.rustc_flags]
@@ -2480,13 +2482,11 @@ def rustc_compile_action(
             env = env,
             arguments = bootstrap_arguments,
             mnemonic = "Rustc",
-            progress_message = "Compiling Rust (without process_wrapper) {} %{{label}} (Rustc)".format(crate_info.type),
-            toolchain = "@rules_rust//rust:toolchain_type",
+            progress_message = "Compiling Rust (bootstrap) {} %{{label}} (Rustc)".format(crate_info.type),
+            toolchain = toolchain.toolchain_type,
             resource_set = get_rustc_resource_set(toolchain),
             execution_requirements = _execution_requirements(args),
         )
-    else:
-        fail("No process wrapper was defined for {}".format(ctx.label))
 
     cco_args = {}
     if experimental_use_cc_common_link:
@@ -2748,20 +2748,17 @@ def _execution_requirements(args):
         requirements["supports-path-mapping"] = ""
     return requirements or None
 
-def _runs_rustc_directly(ctx):
+def _runs_rustc_directly(ctx, toolchain):
     """Whether `Rustc` actions of the current target run `rustc` with no wrapper at all.
 
     Args:
         ctx (ctx): The current target's context object.
+        toolchain (RustToolchainInfo): The toolchain the target is built with.
 
     Returns:
         bool: True for the rule that builds the bootstrap process wrapper.
     """
-    return (
-        not ctx.executable._process_wrapper and
-        hasattr(ctx.executable, "_bootstrap_process_wrapper") and
-        not ctx.executable._bootstrap_process_wrapper
-    )
+    return toolchain._bootstrapping and not ctx.executable._bootstrap_process_wrapper
 
 def _has_placeholder(value):
     """Whether a string holds a placeholder that only a process wrapper can expand."""

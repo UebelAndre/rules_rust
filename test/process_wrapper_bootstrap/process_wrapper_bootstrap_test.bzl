@@ -2,6 +2,13 @@
 
 load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
 
+def _rustc_actions(target):
+    return [action for action in target.actions if action.mnemonic in ("Rustc", "RustcMetadata")]
+
+def _executable(action):
+    """The basename of the executable an action runs, the first element of its command line."""
+    return action.argv[0].split("/")[-1]
+
 def _rustc_action(target):
     return [action for action in target.actions if action.mnemonic == "Rustc"][0]
 
@@ -60,6 +67,25 @@ def _process_wrapper_uses_bootstrap_test_impl(ctx):
 
 _process_wrapper_uses_bootstrap_test = analysistest.make(_process_wrapper_uses_bootstrap_test_impl)
 
+def _rust_binary_uses_process_wrapper_test_impl(ctx):
+    """Every other crate is compiled through the Rust process wrapper the toolchain carries."""
+    env = analysistest.begin(ctx)
+    target = analysistest.target_under_test(env)
+
+    actions = _rustc_actions(target)
+    asserts.true(env, len(actions) >= 1, "at least one rustc action")
+    for action in actions:
+        executable = _executable(action)
+        asserts.true(
+            env,
+            executable in ("process_wrapper", "process_wrapper.exe"),
+            "Expected {} to run through the process wrapper, got {}".format(action.mnemonic, executable),
+        )
+
+    return analysistest.end(env)
+
+_rust_binary_uses_process_wrapper_test = analysistest.make(_rust_binary_uses_process_wrapper_test_impl)
+
 def process_wrapper_bootstrap_test_suite(name, **kwargs):
     """Entry-point macro called from the BUILD file.
 
@@ -83,12 +109,18 @@ def process_wrapper_bootstrap_test_suite(name, **kwargs):
         target_under_test = Label("//util/process_wrapper:process_wrapper"),
     )
 
+    _rust_binary_uses_process_wrapper_test(
+        name = "rust_binary_uses_process_wrapper_test",
+        target_under_test = ":with_process_wrapper",
+    )
+
     native.test_suite(
         name = name,
         tests = [
             ":bootstrap_ignores_cc_common_link_test",
             ":bootstrap_runs_rustc_directly_test",
             ":process_wrapper_uses_bootstrap_test",
+            ":rust_binary_uses_process_wrapper_test",
         ],
         **kwargs
     )

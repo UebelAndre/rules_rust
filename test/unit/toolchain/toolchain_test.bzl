@@ -12,7 +12,7 @@ load("//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")
 load("//rust/platform:triple.bzl", "triple")
 
 # buildifier: disable=bzl-visibility
-load("//rust/private:providers.bzl", "RUST_TOOLCHAIN_SETTINGS", "rust_toolchain_info_fields")
+load("//rust/private:providers.bzl", "PROCESS_WRAPPER", "RUST_TOOLCHAIN_SETTINGS", "rust_toolchain_info_fields")
 
 def _toolchain_specifies_target_triple_test_impl(env, target):
     toolchain_info = target[platform_common.ToolchainInfo]
@@ -112,6 +112,11 @@ def _toolchain_info_rejects_a_missing_setting_test_impl(env, target):
         matching.str_matches("only a rule with the attribute `_no_std` (defaulting to `"),
     )
 
+def _toolchain_info_rejects_the_wrong_process_wrapper_test_impl(env, target):
+    env.expect.that_target(target).failures().contains_predicate(
+        matching.str_matches("only a rule with no `_process_wrapper` can construct a bootstrapping `RustToolchainInfo`"),
+    )
+
 # The targets these tests analyze fail in every configuration, so outside the
 # tests they are incompatible rather than broken: `manual` keeps them out of
 # wildcard builds, but `cquery` and `aquery` analyze them all the same. The
@@ -122,14 +127,34 @@ def _construct_toolchain_info_impl(ctx):
     """A rule which is not `rust_toolchain` constructing a `RustToolchainInfo`."""
     return [RustToolchainInfo(ctx = ctx)]
 
+def _construct_bootstrapping_toolchain_info_impl(ctx):
+    """A rule claiming to build the process wrapper while carrying it."""
+    return [RustToolchainInfo(ctx = ctx, _bootstrapping = True)]
+
+_PROCESS_WRAPPER_ATTRS = {
+    "_process_wrapper": attr.label(
+        default = PROCESS_WRAPPER,
+        executable = True,
+        cfg = "exec",
+    ),
+}
+
 _toolchain_reading_another_setting = rule(
     implementation = _construct_toolchain_info_impl,
     attrs = {
         name: attr.label(default = setting)
         for name, setting in RUST_TOOLCHAIN_SETTINGS.items()
-    } | {
+    } | _PROCESS_WRAPPER_ATTRS | {
         "_codegen_units": attr.label(default = Label("//rust/settings:pipelined_compilation")),
     },
+)
+
+_toolchain_bootstrapping_with_the_process_wrapper = rule(
+    implementation = _construct_bootstrapping_toolchain_info_impl,
+    attrs = {
+        name: attr.label(default = setting)
+        for name, setting in RUST_TOOLCHAIN_SETTINGS.items()
+    } | _PROCESS_WRAPPER_ATTRS,
 )
 
 _toolchain_missing_a_setting = rule(
@@ -138,7 +163,7 @@ _toolchain_missing_a_setting = rule(
         name: attr.label(default = setting)
         for name, setting in RUST_TOOLCHAIN_SETTINGS.items()
         if name != "_no_std"
-    },
+    } | _PROCESS_WRAPPER_ATTRS,
 )
 
 def _define_shared_targets():
@@ -381,6 +406,16 @@ def _toolchain_info_rejects_a_missing_setting_test(name):
         config_settings = {str(_NEGATIVE_TESTS_FLAG): True},
     )
 
+def _toolchain_info_rejects_the_wrong_process_wrapper_test(name):
+    _negative_toolchain_target(_toolchain_bootstrapping_with_the_process_wrapper, name + "_toolchain")
+    analysis_test(
+        name = name,
+        impl = _toolchain_info_rejects_the_wrong_process_wrapper_test_impl,
+        target = ":" + name + "_toolchain",
+        expect_failure = True,
+        config_settings = {str(_NEGATIVE_TESTS_FLAG): True},
+    )
+
 def toolchain_test_suite(name):
     """Entry-point macro called from the BUILD file.
 
@@ -395,6 +430,7 @@ def toolchain_test_suite(name):
             _toolchain_info_is_carried_by_toolchain_info_test,
             _toolchain_info_rejects_another_setting_test,
             _toolchain_info_rejects_a_missing_setting_test,
+            _toolchain_info_rejects_the_wrong_process_wrapper_test,
             _toolchain_specifies_target_triple_test,
             _toolchain_specifies_target_json_test,
             _toolchain_specifies_inline_target_json_test,
