@@ -215,6 +215,25 @@ def _crate_built_without_std_test_impl(env, target):
         detail = "the sysroot is still passed, for the tools in it: {}".format(argv),
     ).that_bool(any([arg.startswith("--sysroot=") for arg in argv])).equals(True)
 
+def _assembled_from_host_toolchain_test_impl(env, target):
+    """A toolchain assembled from the registered toolchain's files lays them out as a distribution would."""
+    toolchain_info = target[platform_common.ToolchainInfo]
+
+    sysroot = toolchain_info.sysroot
+    relative = [
+        file.path[len(sysroot) + 1:]
+        for file in toolchain_info.sysroot_files.to_list()
+        if file.path.startswith(sysroot + "/")
+    ]
+    env.expect.where(
+        detail = "the host's compiler libraries are in the tree: {}".format(relative),
+    ).that_bool(len(relative) > 2).equals(True)
+    for path in relative:
+        env.expect.where(
+            detail = "{} is not laid out as a distribution's file".format(path),
+        ).that_bool(path == "rust.sysroot" or path.startswith(("bin/", "lib/"))).equals(True)
+    env.expect.that_collection(relative).contains("bin/" + toolchain_info.rustc.basename)
+
 def _define_shared_targets():
     util.helper_target(
         bool_flag,
@@ -585,6 +604,28 @@ def _toolchain_info_rejects_the_wrong_process_wrapper_test(name):
         config_settings = {str(_NEGATIVE_TESTS_FLAG): True},
     )
 
+def _assembled_from_host_toolchain_test(name):
+    # A toolchain assembled from the files of the toolchain registered for
+    # the execution platform, as a toolchain for another target or with
+    # another standard library is.
+    util.helper_target(
+        rust_toolchain,
+        name = name + "_toolchain",
+        binary_ext = "",
+        dylib_ext = ".so",
+        exec_triple = "x86_64-unknown-none",
+        rustc = "//rust/toolchain:current_rustc_files",
+        rustc_lib = "//rust/toolchain:current_rustc_lib_files",
+        staticlib_ext = ".a",
+        stdlib_linkflags = [],
+        target_triple = "toolchain-test-triple",
+    )
+    analysis_test(
+        name = name,
+        impl = _assembled_from_host_toolchain_test_impl,
+        target = ":" + name + "_toolchain",
+    )
+
 def toolchain_test_suite(name):
     """Entry-point macro called from the BUILD file.
 
@@ -610,5 +651,6 @@ def toolchain_test_suite(name):
             _toolchain_without_std_test,
             _crate_built_without_std_test,
             _rust_std_owns_target_lib_test,
+            _assembled_from_host_toolchain_test,
         ],
     )
