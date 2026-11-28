@@ -175,7 +175,6 @@ def _py_pyo3_library_impl(ctx):
         for group in [
             "rustfmt_checks",
             "clippy_checks",
-            "rust_analyzer_crate_spec",
             "rust_analyzer_proc_macro_dylib",
             "rust_analyzer_src",
             "rust_generated_srcs",

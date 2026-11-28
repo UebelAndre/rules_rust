@@ -44,6 +44,7 @@ load(
     "UnstableRustFeaturesInfo",
     _BuildInfo = "BuildInfo",
 )
+load(":rust_analyzer_info.bzl", "rust_analyzer_info")
 load(":rustc_resource_set.bzl", "get_rustc_resource_set", "is_codegen_units_enabled")
 load(":stamp.bzl", "is_stamping_enabled")
 load(
@@ -1924,7 +1925,8 @@ def rustc_compile_action(
         allowed_unstable_rust_features = None,
         extra_named_deps = None,
         stripped_binary = None,
-        dwp_file = None):
+        dwp_file = None,
+        rust_analyzer_deps = None):
     """Create and run a rustc compile action based on the current rule's attributes
 
     Args:
@@ -1946,12 +1948,16 @@ def rustc_compile_action(
             this depset at analysis time.
         stripped_binary (File, optional): Predeclared `.stripped` output file for `rust_binary`. Defaults to None.
         dwp_file (File, optional): Predeclared `.dwp` output file for `rust_binary`. Defaults to None.
+        rust_analyzer_deps (list[RustAnalyzerInfo], optional): The crate's direct dependencies as
+            rust-analyzer sees them, for a caller whose dependencies are not all in `attr`. Collected
+            from `attr` (`deps`, `proc_macro_deps`, `crate`, `actual` and `aliases`) when unset.
 
     Returns:
         list: A list of the following providers:
             - (CrateInfo): info for the crate we just built; same as `crate_info` parameter.
             - (DepInfo): The transitive dependencies of this crate.
             - (DefaultInfo): The output file for this crate, and its runfiles.
+            - (RustAnalyzerInfo): The crate's description for rust-analyzer.
     """
     deps = crate_info_dict.pop("deps")
     proc_macro_deps = crate_info_dict.pop("proc_macro_deps")
@@ -2470,6 +2476,17 @@ def rustc_compile_action(
         providers.extend([rust_common.test_crate_info(crate = crate_info), dep_info])
     else:
         providers.extend([crate_info, dep_info])
+
+    # The crate's entry in `rust-project.json`, read out of the analysis
+    # phase by `@rules_rust//tools/rust_analyzer`. See `rust_analyzer_info.bzl`.
+    providers.append(rust_analyzer_info(
+        ctx = ctx,
+        attr = attr,
+        toolchain = toolchain,
+        crate_info = crate_info,
+        build_info = build_info,
+        deps = rust_analyzer_deps,
+    ))
 
     use_pic = should_use_pic(
         cc_toolchain = cc_toolchain,

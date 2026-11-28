@@ -26,7 +26,7 @@ def _wasm_crate_impl(ctx):
     if OutputGroupInfo in crate:
         output_info = crate[OutputGroupInfo]
         output_groups = {}
-        for group in ["rust_analyzer_crate_spec", "rust_analyzer_proc_macro_dylib", "rust_analyzer_src", "rust_generated_srcs"]:
+        for group in ["rust_analyzer_proc_macro_dylib", "rust_analyzer_src", "rust_generated_srcs"]:
             if hasattr(output_info, group):
                 output_groups[group] = getattr(output_info, group)
         providers.append(OutputGroupInfo(**output_groups))
