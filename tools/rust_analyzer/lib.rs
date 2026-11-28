@@ -319,7 +319,10 @@ const CQUERY_FORMAT: &str = r#"
 def _entry(ps):
     for key, value in ps.items():
         if key.endswith("%RustAnalyzerInfo"):
-            return json.encode({"crate": value.spec})
+            # A `RustAnalyzerInfo` of a rules_rust predating the entry is
+            # not one; the generator then falls back to the aspect build.
+            spec = getattr(value, "spec", None)
+            return json.encode({"crate": spec}) if spec else ""
         if key.endswith("%RustAnalyzerToolchainInfo"):
             return json.encode({"toolchain": {
                 "sysroot": value.sysroot,
@@ -425,12 +428,32 @@ pub fn generate_rust_project(
             }
         }
     }
-    let Some(toolchain_info) = toolchain else {
-        bail!(
-            "the discovery query described no rust-analyzer toolchain (`{TOOLCHAIN_TARGET}`). \
-             Is a `rust_analyzer_toolchain` registered for the host platform?\n{}",
-            run.stderr
-        )
+    // A checkout whose `rules_rust` predates provider-based discovery
+    // describes nothing through the query: its crates are described by
+    // files `rust_analyzer_aspect` writes during a build. Fall back to that,
+    // so the tools installed from a newer release keep working after a
+    // switch to an older branch.
+    let legacy = crate_specs.is_empty() && toolchain.is_none();
+    let (crate_specs, toolchain_info) = if legacy {
+        legacy_discovery(
+            bazel,
+            output_base,
+            workspace,
+            execution_root,
+            bazel_startup_options,
+            bazel_args,
+            rules_rust_name,
+            targets,
+        )?
+    } else {
+        let Some(toolchain_info) = toolchain else {
+            bail!(
+                "the discovery query described no rust-analyzer toolchain (`{TOOLCHAIN_TARGET}`). \
+                 Is a `rust_analyzer_toolchain` registered for the host platform?\n{}",
+                run.stderr
+            )
+        };
+        (crate_specs, toolchain_info)
     };
     log::info!("discovered {} crate entries", crate_specs.len());
 
@@ -438,22 +461,24 @@ pub fn generate_rust_project(
 
     // The artifacts rust-analyzer loads, and the sysroot. Built in the
     // same server the query ran against, so the analysis is already done;
-    // only the actions still missing run. Runs before the cache is
-    // consulted since a `bazel clean` removes the artifacts, not the cache.
-    let needs_artifacts = crate_specs.iter().any(|spec| {
-        spec.proc_macro_dylib_path.is_some()
-            || spec.env.contains_key("OUT_DIR")
-            || spec.root_module.starts_with(execution_root.as_str())
-    });
-    build_artifacts(
-        bazel,
-        output_base,
-        workspace,
-        bazel_startup_options,
-        bazel_args,
-        rules_rust_name,
-        if needs_artifacts { targets } else { &[] },
-    );
+    // only the actions still missing run. The legacy build above has
+    // already asked for them.
+    if !legacy {
+        let needs_artifacts = crate_specs.iter().any(|spec| {
+            spec.proc_macro_dylib_path.is_some()
+                || spec.env.contains_key("OUT_DIR")
+                || spec.root_module.starts_with(execution_root.as_str())
+        });
+        build_artifacts(
+            bazel,
+            output_base,
+            workspace,
+            bazel_startup_options,
+            bazel_args,
+            rules_rust_name,
+            if needs_artifacts { targets } else { &[] },
+        );
+    }
 
     let launcher_dir = std::env::var(LAUNCHER_DIR_ENV_VAR).unwrap_or_default();
 
@@ -734,6 +759,112 @@ fn build_artifacts(
         }
         Err(e) => log::warn!("could not run the artifact build: {e:#}"),
     }
+}
+
+/// The output group of the crate description files `rust_analyzer_aspect`
+/// wrote in rules_rust releases predating provider-based discovery, and the
+/// suffix of the toolchain description `rust_analyzer_detect_sysroot` wrote.
+const LEGACY_SPEC_OUTPUT_GROUP: &str = "rust_analyzer_crate_spec";
+const LEGACY_TOOLCHAIN_INFO_SUFFIX: &str = ".rust_analyzer_toolchain.json";
+
+/// Describe the crates the way rules_rust releases predating provider-based
+/// discovery did: build `targets` with `rust_analyzer_aspect`, which writes
+/// one description file per crate and the artifacts rust-analyzer loads,
+/// and read the files the BEP names. The toolchain description is the
+/// default output of the toolchain target, built on its own.
+#[allow(clippy::too_many_arguments)]
+fn legacy_discovery(
+    bazel: &Utf8Path,
+    output_base: &Utf8Path,
+    workspace: &Utf8Path,
+    execution_root: &Utf8Path,
+    bazel_startup_options: &[String],
+    bazel_args: &[String],
+    rules_rust: &str,
+    targets: &[String],
+) -> anyhow::Result<(Vec<CrateSpec>, ToolchainInfo)> {
+    log::warn!(
+        "the rules_rust of this checkout predates provider-based discovery; building the crate \
+         descriptions with `rust_analyzer_aspect` instead"
+    );
+    let temp_dir =
+        Utf8PathBuf::try_from(std::env::temp_dir()).context("$TMPDIR was not valid UTF-8")?;
+    let pid = std::process::id();
+
+    let bep_file = temp_dir.join(format!("rules_rust_ra_bep_{pid}.json"));
+    let _bep_cleanup = RemoveOnDrop(bep_file.clone());
+    let mut command = bazel_command(bazel, Some(workspace), Some(output_base));
+    command
+        .args(bazel_startup_options)
+        .arg("build")
+        .args(bazel_args)
+        .arg("--keep_going")
+        .arg("--norun_validations")
+        .arg("--remote_download_toplevel")
+        .arg(format!(
+            "--aspects={rules_rust}//rust:defs.bzl%rust_analyzer_aspect"
+        ))
+        .arg(format!(
+            "--output_groups={LEGACY_SPEC_OUTPUT_GROUP},rust_generated_srcs,rust_analyzer_proc_macro_dylib,rust_analyzer_src"
+        ))
+        .arg(format!("--build_event_json_file={bep_file}"))
+        .arg("--build_event_publish_all_actions")
+        .arg("--")
+        .args(targets);
+    let run = run_bazel(command)?;
+    let spec_paths =
+        bep::parse_output_group_paths(&bep_file, LEGACY_SPEC_OUTPUT_GROUP, execution_root)
+            .with_context(|| format!("parsing BEP file {bep_file}"))?;
+    if spec_paths.is_empty() && !run.success {
+        bail!(
+            "bazel build failed and produced no crate descriptions:\n{}",
+            run.stderr
+        );
+    }
+    if !run.success {
+        log::warn!(
+            "some targets failed to build; the rust-analyzer project may be \
+             incomplete. Run `bazel build //...` to see the errors."
+        );
+    }
+    let mut crate_specs = Vec::new();
+    for path in &spec_paths {
+        let content =
+            fs::read_to_string(path).with_context(|| format!("reading crate spec {path}"))?;
+        crate_specs.push(
+            deserialize_with_substitution(&content, output_base, workspace, execution_root)
+                .with_context(|| format!("deserializing crate spec {path}"))?,
+        );
+    }
+
+    let toolchain_bep = temp_dir.join(format!("rules_rust_ra_toolchain_bep_{pid}.json"));
+    let _toolchain_cleanup = RemoveOnDrop(toolchain_bep.clone());
+    let mut command = bazel_command(bazel, Some(workspace), Some(output_base));
+    command
+        .args(bazel_startup_options)
+        .arg("build")
+        .args(bazel_args)
+        .arg(format!("--build_event_json_file={toolchain_bep}"))
+        .arg("--")
+        .arg(format!("{rules_rust}{TOOLCHAIN_TARGET}"));
+    let run = run_bazel(command)?;
+    let toolchain_path = bep::parse_output_group_paths(&toolchain_bep, "default", execution_root)
+        .with_context(|| format!("parsing BEP file {toolchain_bep}"))?
+        .into_iter()
+        .find(|path| path.as_str().ends_with(LEGACY_TOOLCHAIN_INFO_SUFFIX));
+    let Some(toolchain_path) = toolchain_path else {
+        bail!(
+            "building `{TOOLCHAIN_TARGET}` produced no rust-analyzer toolchain description. Is a \
+             `rust_analyzer_toolchain` registered for the host platform?\n{}",
+            run.stderr
+        )
+    };
+    let content = fs::read_to_string(&toolchain_path)
+        .with_context(|| format!("reading toolchain info {toolchain_path}"))?;
+    let toolchain_info =
+        deserialize_with_substitution(&content, output_base, workspace, execution_root)
+            .context("parsing the toolchain info JSON")?;
+    Ok((crate_specs, toolchain_info))
 }
 
 pub fn bazel_command(

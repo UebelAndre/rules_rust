@@ -133,6 +133,11 @@ analyzer server keeps a single analysis cache for discovery and flycheck,
 reuses the disk and remote caches your `.bazelrc` configures, and goes away
 with your `bazel clean --expunge`. Nothing is cached anywhere else.
 
+The installed tools follow the `rules_rust` of the checkout they run in. On
+a branch whose `rules_rust` predates provider-based discovery, discovery
+falls back to building the crate descriptions with `rust_analyzer_aspect`,
+so switching branches needs no new `setup`.
+
 A workspace declaring its own `rust_toolchain` declares a
 [`rust_analyzer_toolchain`](./rust_analyzer_toolchain.md) beside it, bound
 through `rust_toolchain`, with `rust_analyzer`, `proc_macro_srv` and the
