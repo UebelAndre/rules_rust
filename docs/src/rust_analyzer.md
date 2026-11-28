@@ -77,7 +77,7 @@ Re-runnable at any time. Global flags work on any subcommand.
 | `--per-package-workspaces` / `--no-per-package-workspaces` | Opt this developer in/out of per-package workspace splitting (see below). |
 | `--clippy` / `--no-clippy` | Opt this developer in/out of running clippy on save and streaming its diagnostics alongside rustc's. |
 | `--root-target-query <query>` | Set the `bazel query` expression whole-workspace discovery uses instead of `//...` (see below). Pass `''` to clear it. |
-| `--clean` | Delete `<launcher-dir>/cache/` before running the rest of setup. See Troubleshooting. |
+| `--clean` | Wipe the analyzer's Bazel server before running the rest of setup. See Troubleshooting. |
 
 The `--clippy`, `--per-package-workspaces` and `--root-target-query` settings are **per-user**: they mutate `<launcher-dir>/user_config.json` (gitignored) instead of the shared committed settings file. Two developers on the same workspace can hold different preferences without touching the checked-in configuration. Editing `user_config.json` by hand works too.
 
@@ -112,9 +112,26 @@ the proc-macro crates, and the standard library sources are those of the same
 release. The `rust-analyzer` binary and the `rust-src` component are fetched
 only when the toolchain is used.
 
-Each discovery builds the toolchain's sysroot in the output base it runs in
-along with the crate specs, so a different `--output_base` or a `bazel clean`
-needs no setup step of its own.
+Each discovery lays the toolchain's sysroot out in the output base it runs
+against, so a `bazel clean` needs no setup step of its own.
+
+## How discovery works
+
+Discovery reads the crate graph out of Bazel's analysis phase with one
+`bazel cquery`: every crate reachable from the targets of interest, in every
+configuration it is reached in, from the `RustAnalyzerInfo` each crate rule
+provides. No action runs for that, and a crate which does not compile is
+still in the project. A `bazel build` then fetches only what rust-analyzer
+loads at runtime, the proc-macro dylibs, build script outputs and the
+sysroot, and it is skipped when the project needs none.
+
+Both commands, and flycheck's build on save, run against the analyzer's own
+Bazel server, whose output base is the `rules_rust_analyzer` directory
+inside your output base. Your own server is never locked by the IDE, and the
+`json` diagnostics flags the IDE needs never discard its analysis cache. The
+analyzer server keeps a single analysis cache for discovery and flycheck,
+reuses the disk and remote caches your `.bazelrc` configures, and goes away
+with your `bazel clean --expunge`. Nothing is cached anywhere else.
 
 A workspace declaring its own `rust_toolchain` declares a
 [`rust_analyzer_toolchain`](./rust_analyzer_toolchain.md) beside it, bound
@@ -153,7 +170,7 @@ through `--bazel_arg=--config=wasm`.
 ### Symbols / deps look wrong
 
 Restart rust-analyzer (or save a `BUILD` file). If that doesn't fix
-it, re-run setup with `--clean` to nuke the discovery cache:
+it, re-run setup with `--clean` to wipe the analyzer's Bazel server:
 
 ```
 bazel run @rules_rust//tools/rust_analyzer:setup -- --clean vscode
@@ -163,7 +180,10 @@ Works with any subcommand (`vscode` / `neovim` / `helix` / `print`).
 
 ### Diagnostics stopped appearing
 
-Check `<workspace>/.rules_rust_analyzer/flycheck.log`.
+Save a `BUILD` file to trigger a new discovery and look at its progress
+messages in the rust-analyzer output. The warnings of the last discovery
+are kept in `rules_rust_analyzer_warnings.log` in the analyzer's output
+base, the `rules_rust_analyzer` directory inside `bazel info output_base`.
 
 ### After `bazel clean --expunge` or toolchain changes
 
@@ -202,9 +222,10 @@ Switch any time by re-running `setup` with or without the flag.
 
 ## Discovered targets
 
-Discover runs `bazel query` on the package's targets (`//pkg:all`), or
-on `//...` for the whole workspace, and builds the result. Targets
-tagged `manual` are included. Incompatible targets are skipped.
+Discovery resolves the package's targets (`//pkg:all`), or `//...` for
+the whole workspace, with `bazel cquery` and reads the crate graph from
+the result. Targets tagged `manual` are included. Incompatible targets
+are skipped.
 
 In a large or mixed-language workspace, limit whole-workspace discovery
 to the targets you edit:

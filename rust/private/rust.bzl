@@ -31,6 +31,7 @@ load(
     ":rust_allocator_libraries.bzl",
     "RUSTC_ALLOCATOR_LIBRARIES_ATTRS",
 )
+load(":rust_analyzer_info.bzl", "rust_analyzer_group_info")
 load(
     ":rustc.bzl",
     "UnstableSelfProfileInfo",
@@ -657,6 +658,7 @@ def _rust_library_group_impl(ctx):
         rust_common.crate_group_info(
             dep_variant_infos = depset(dep_variant_infos, transitive = dep_variant_transitive_infos),
         ),
+        rust_analyzer_group_info(ctx.attr.deps),
         DefaultInfo(runfiles = ctx.runfiles().merge_all(runfiles)),
         coverage_common.instrumented_files_info(
             ctx,

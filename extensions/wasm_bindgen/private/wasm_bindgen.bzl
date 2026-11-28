@@ -148,7 +148,6 @@ def _rust_wasm_bindgen_impl(ctx):
         for group in [
             "rustfmt_checks",
             "clippy_checks",
-            "rust_analyzer_crate_spec",
             "rust_analyzer_proc_macro_dylib",
             "rust_analyzer_src",
             "rust_generated_srcs",
