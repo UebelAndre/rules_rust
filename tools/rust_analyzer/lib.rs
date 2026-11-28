@@ -440,6 +440,8 @@ fn generate_crate_info(
         // Make BEP report URIs whether or not the file lives in the local
         // execution root, so bep.rs has a consistent shape to parse.
         .arg("--build_event_publish_all_actions")
+        // Negative patterns are only accepted after the end of options.
+        .arg("--")
         .args(targets)
         .output()?;
 
