@@ -225,6 +225,7 @@ crates. Paths carry the same placeholders as `RustAnalyzerInfo.spec`.
     fields = {
         "sysroot": "String: The sysroot rust-analyzer runs `rustc` and the proc-macro server from",
         "sysroot_src": "String: The `library` directory of the standard library sources",
+        "target": "String: The target of the host configuration as `RustAnalyzerInfo.target` spells it, so the generator lists the host crates first; empty when no `rust_toolchain` resolved",
         "version": "String: The Rust release of the toolchain, or empty when unknown",
     },
 )
