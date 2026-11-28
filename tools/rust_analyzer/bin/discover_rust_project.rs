@@ -37,7 +37,7 @@ fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
         workspace,
         bazel,
         bazel_startup_options,
-        mut bazel_args,
+        bazel_args,
         output_base,
         rust_analyzer_argument,
     } = ConfigParser::parse();
@@ -69,7 +69,7 @@ fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
         &bazel_startup_options,
         &bazel_args,
     )?;
-    bazel_args.extend(analyzer_build_settings(&user));
+    let build_settings = analyzer_build_settings(&user);
     log::info!("analyzer server: {}", server.output_base);
 
     log::info!("got rust-analyzer argument: {rust_analyzer_argument:?}");
@@ -121,6 +121,7 @@ fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
         &server.execution_root,
         &bazel_startup_options,
         &bazel_args,
+        &build_settings,
         rules_rust_name,
         &[targets],
     )?;
