@@ -30,8 +30,9 @@ Add the launcher dir to `.gitignore`:
 .vscode/.rules_rust_analyzer/
 ```
 
-Re-run `setup` after a toolchain change (rustup update, `MODULE.bazel`
-edit, `bazel clean --expunge`).
+Re-run `setup` after a toolchain change (a `MODULE.bazel` edit changing
+the Rust version). A `bazel clean --expunge` needs nothing: the launchers
+rerun `setup` themselves when the toolchain they point at is gone.
 
 ### Neovim
 
@@ -235,9 +236,11 @@ messages in the rust-analyzer output. The warnings of the last discovery
 are kept in `rules_rust_analyzer_warnings.log` in the analyzer's output
 base, the `rules_rust_analyzer` directory inside `bazel info output_base`.
 
-### After `bazel clean --expunge` or toolchain changes
+### After a toolchain change
 
-Re-run `setup`.
+Re-run `setup`. After a `bazel clean --expunge` the launchers do that on
+their own the next time the editor starts rust-analyzer; the first start
+takes as long as the toolchain fetch.
 
 ### Noisy `cargo metadata` errors on startup
 
