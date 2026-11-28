@@ -101,6 +101,26 @@ The `vscode` subcommand adds:
 - **Format-on-save** via the Bazel-toolchain rustfmt.
 - **Workspace reload** on watched `BUILD` / `MODULE.bazel` changes.
 
+## Toolchain
+
+rust-analyzer, its proc-macro server and the sysroot it is pointed at all
+come from the `rust_analyzer_toolchain` registered next to the
+`rust_toolchain` in use, the way `clippy_toolchain` and `rustdoc_toolchain`
+are. The `rust` module extension declares one for every `rust_toolchain` it
+registers, so the proc-macro server always matches the `rustc` which compiled
+the proc-macro crates, and the standard library sources are those of the same
+release. The `rust-analyzer` binary and the `rust-src` component are fetched
+only when the toolchain is used.
+
+Each discovery builds the toolchain's sysroot in the output base it runs in
+along with the crate specs, so a different `--output_base` or a `bazel clean`
+needs no setup step of its own.
+
+A workspace declaring its own `rust_toolchain` declares a
+[`rust_analyzer_toolchain`](./rust_analyzer_toolchain.md) beside it, bound
+through `rust_toolchain`, with `rust_analyzer`, `proc_macro_srv` and the
+files of `rust-src` as `rust_src`.
+
 ## Troubleshooting
 
 ### Symbols / deps look wrong

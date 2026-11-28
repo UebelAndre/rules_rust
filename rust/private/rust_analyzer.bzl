@@ -25,6 +25,13 @@ load("//rust/private:common.bzl", "rust_common")
 load("//rust/private:providers.bzl", "RustAnalyzerGroupInfo", "RustAnalyzerInfo")
 load("//rust/private:rustc.bzl", "BuildInfo")
 load(
+    "//rust/private:sysroot.bzl",
+    "companion_rust_toolchain",
+    "companion_rust_toolchain_attrs",
+    "derive_sysroot",
+    "symlink_sysroot_bin",
+)
+load(
     "//rust/private:utils.bzl",
     "concat",
     "dedent",
@@ -336,99 +343,195 @@ def _rlocationpath(file, workspace_name):
 
     return "{}/{}".format(workspace_name, file.short_path)
 
+def _rust_src_library(files):
+    """The `library` directory of the `rust-src` component, as a path for `rust-project.json`.
+
+    `rust-src` installs the sources of the standard library at
+    `lib/rustlib/src/rust/library` in a sysroot, and rust-analyzer reads
+    them from `sysroot_src`. The directory is found through `core`'s crate
+    root, so the files may come from any layout: a repository the `rust`
+    module extension generated, a sysroot checked into the workspace, or a
+    generated one.
+
+    Args:
+        files (list[File]): The files of the `rust-src` component.
+
+    Returns:
+        str: The directory, starting with the placeholder of the root it is
+            under, or `None` when `core` is not among `files`.
+    """
+    marker = "library/core/src/lib.rs"
+    for file in files:
+        if file.short_path != marker and not file.short_path.endswith("/" + marker):
+            continue
+        library = file.path[:-len("/core/src/lib.rs")]
+        if library.startswith("external/"):
+            # Sources of an external repository, at their place under the
+            # output base rather than through the execution root's
+            # ephemeral `external/` symlinks.
+            return _OUTPUT_BASE_TEMPLATE + library
+        if file.is_source:
+            return _WORKSPACE_TEMPLATE + library
+        return _EXEC_ROOT_TEMPLATE + library
+    return None
+
 def _rust_analyzer_toolchain_impl(ctx):
-    make_vars = {
-        "RUST_ANALYZER": ctx.file.rust_analyzer.path,
-        "RUST_ANALYZER_RLOCATIONPATH": _rlocationpath(ctx.file.rust_analyzer, ctx.workspace_name),
-    }
+    # rust-analyzer runs `bin/rustc` of its sysroot for the cfgs of each
+    # target and looks for the proc-macro server in `libexec/`, and the
+    # server loads the libraries of the `rustc` which built the proc-macro
+    # crates. The toolchain therefore derives a sysroot of its own from the
+    # one of its `rust_toolchain`, mirroring it and adding `bin/rust-analyzer`
+    # and `libexec/rust-analyzer-proc-macro-srv`. See `//rust/private:sysroot.bzl`.
+    rust_toolchain = companion_rust_toolchain(ctx, "rust-analyzer")
+    sysroot = derive_sysroot(
+        ctx = ctx,
+        name = ctx.label.name,
+        base_path = rust_toolchain.sysroot,
+        base_files = rust_toolchain.sysroot_files,
+        bins = [ctx.file.rust_analyzer],
+    )
+    files = [sysroot.files]
+    rust_analyzer = sysroot.bins[ctx.file.rust_analyzer.basename]
+    rustc = sysroot.mirrored["bin/" + rust_toolchain.rustc.basename]
+
+    proc_macro_srv = None
     if ctx.file.proc_macro_srv:
-        make_vars["RUST_ANALYZER_PROC_MACRO_SRV"] = ctx.file.proc_macro_srv.path
-        make_vars["RUST_ANALYZER_PROC_MACRO_SRV_RLOCATIONPATH"] = _rlocationpath(
-            ctx.file.proc_macro_srv,
-            ctx.workspace_name,
+        proc_macro_srv = symlink_sysroot_bin(
+            ctx = ctx,
+            name = ctx.label.name,
+            directory = "libexec",
+            target = ctx.file.proc_macro_srv,
         )
-    make_variable_info = platform_common.TemplateVariableInfo(make_vars)
+        files.append(depset([proc_macro_srv]))
+
+    sysroot_src = _rust_src_library(ctx.files.rust_src)
+    if ctx.attr.rust_src and not sysroot_src:
+        fail("{}: `rust_src` ({}) holds no `library/core/src/lib.rs`. It should list the files of the `rust-src` component.".format(
+            ctx.label,
+            ctx.attr.rust_src.label,
+        ))
+
+    make_variables = {
+        "RUST_ANALYZER": rust_analyzer.path,
+        "RUST_ANALYZER_RLOCATIONPATH": _rlocationpath(rust_analyzer, ctx.workspace_name),
+    }
+    if proc_macro_srv:
+        make_variables.update({
+            "RUST_ANALYZER_PROC_MACRO_SRV": proc_macro_srv.path,
+            "RUST_ANALYZER_PROC_MACRO_SRV_RLOCATIONPATH": _rlocationpath(proc_macro_srv, ctx.workspace_name),
+        })
+    make_variable_info = platform_common.TemplateVariableInfo(make_variables)
 
     toolchain = platform_common.ToolchainInfo(
-        proc_macro_srv = ctx.executable.proc_macro_srv,
-        rust_analyzer = ctx.executable.rust_analyzer,
-        rustc = ctx.executable.rustc,
-        rustc_srcs = ctx.attr.rustc_srcs,
-        rustc_srcs_path = ctx.attr.rustc_srcs_path,
-        version = ctx.attr.version,
+        rust_analyzer = rust_analyzer,
+        proc_macro_srv = proc_macro_srv,
+        # The `rustc` of this sysroot, which rust-analyzer runs from it.
+        rustc = rustc,
+        sysroot = sysroot.path,
+        sysroot_anchor = sysroot.anchor,
+        sysroot_short_path = sysroot.short_path,
+        # The sysroot this one was derived from, so consumers can check that
+        # the `rust_toolchain` they resolved is the same one.
+        rust_sysroot_anchor = rust_toolchain.sysroot_anchor,
+        # The sources of the standard library, where rust-analyzer reads
+        # them (`sysroot_src` in `rust-project.json`), or `None`.
+        sysroot_src = sysroot_src,
+        rust_src = depset(ctx.files.rust_src),
+        all_files = depset(transitive = files),
         make_variables = make_variable_info,
+        version = rust_toolchain.version,
+        iso_date = rust_toolchain.iso_date,
+        channel = rust_toolchain.channel,
     )
 
     return [
-        make_variable_info,
         toolchain,
+        make_variable_info,
     ]
 
 rust_analyzer_toolchain = rule(
     implementation = _rust_analyzer_toolchain_impl,
-    doc = "A toolchain for [rust-analyzer](https://rust-analyzer.github.io/).",
-    attrs = {
+    doc = """\
+A toolchain providing [rust-analyzer](https://rust-analyzer.github.io/).
+
+`@rules_rust//tools/rust_analyzer` resolves
+`@rules_rust//rust/rust_analyzer:toolchain_type` for the `rust-analyzer`
+binary, its proc-macro server and the sysroot it describes to rust-analyzer
+in `rust-project.json`.
+
+The toolchain derives its sysroot from the one of its `rust_toolchain`: the
+same `rustc`, libraries and standard library, plus `bin/rust-analyzer` and
+`libexec/rust-analyzer-proc-macro-srv`. rust-analyzer runs the `rustc` of the
+sysroot it is given to learn the cfgs of each crate's target, finds the
+proc-macro server in that sysroot's `libexec/`, and the server loads the
+libraries of the `rustc` which compiled the proc-macro crates, so all three
+have to come from one Rust release. `rust_src` names the sources of the
+standard library, the `rust-src` component of the same release, which
+rust-analyzer reads from `sysroot_src`.
+
+The `rust` module extension declares one `rust_analyzer_toolchain` in the
+repository of every `rust_toolchain` it registers, bound to it through
+`rust_toolchain`, and registers the two together. A `rust_analyzer_toolchain`
+which leaves `rust_toolchain` unset derives from the `rust_toolchain`
+resolved for `@rules_rust//rust:toolchain_type` instead and states its
+release through `version`, `iso_date` and `channel`, which the resolved
+toolchain must agree with; the two ways exclude each other. Either way the
+toolchain advertises the `version`, `iso_date` and `channel` of the
+`rust_toolchain` it derives from.
+
+`$(RUST_ANALYZER)`, `$(RUST_ANALYZER_RLOCATIONPATH)` and, when
+`proc_macro_srv` is set, `$(RUST_ANALYZER_PROC_MACRO_SRV)` and
+`$(RUST_ANALYZER_PROC_MACRO_SRV_RLOCATIONPATH)` are available as Make
+variables to targets which list
+`@rules_rust//rust/toolchain:current_rust_analyzer_toolchain`, a
+`rust_analyzer_toolchain_alias`, in `toolchains`.
+""",
+    attrs = dict({
         "proc_macro_srv": attr.label(
-            doc = "The path to a `rust_analyzer_proc_macro_srv` binary.",
-            cfg = "exec",
-            executable = True,
+            doc = (
+                "The `rust-analyzer-proc-macro-srv` binary of the `rust_toolchain`'s release, found in the " +
+                "`libexec/` directory of its `rustc` component. Can be a direct source or a filegroup " +
+                "containing one item."
+            ),
             allow_single_file = True,
+            cfg = "exec",
         ),
         "rust_analyzer": attr.label(
-            doc = "The path to a `rust-analyzer` binary.",
-            cfg = "exec",
-            executable = True,
+            doc = "The `rust-analyzer` binary. Can be a direct source or a filegroup containing one item.",
             allow_single_file = True,
-        ),
-        "rustc": attr.label(
-            doc = "The path to a `rustc` binary.",
             cfg = "exec",
-            executable = True,
-            allow_single_file = True,
             mandatory = True,
         ),
-        "rustc_srcs": attr.label(
-            doc = "The source code of rustc.",
-            mandatory = True,
-        ),
-        "rustc_srcs_path": attr.string(
-            doc = "The direct path to rustc srcs relative to rustc_srcs package root.",
-            default = "library",
-        ),
-        "version": attr.string(
+        "rust_src": attr.label(
             doc = (
-                "The rust-analyzer version (e.g. `1.96.0`). Optional. " +
-                "When set, consumers (e.g. the discover binary) can gate " +
-                "newer rust-analyzer features that older versions reject. " +
-                "Left empty for user-supplied toolchains where the version " +
-                "isn't known statically; consumers should treat the empty " +
-                "value as 'assume oldest supported'."
+                "The files of the `rust-src` component of the `rust_toolchain`'s release: the sources of the " +
+                "standard library, with `library/core/src/lib.rs` among them. Required for " +
+                "`@rules_rust//tools/rust_analyzer` to describe the sysroot to rust-analyzer."
             ),
-            default = "",
+            allow_files = True,
         ),
-    },
+    }, **companion_rust_toolchain_attrs("rust-analyzer")),
+    toolchains = [
+        config_common.toolchain_type(rust_common.toolchain_type, mandatory = False),
+    ],
 )
 
 def _rust_analyzer_toolchain_alias_impl(ctx):
-    toolchain = ctx.toolchains[str(Label("@rules_rust//rust/rust_analyzer:toolchain_type"))]
+    toolchain = ctx.toolchains[rust_common.rust_analyzer_toolchain_type]
     if not toolchain:
         if ctx.attr.mandatory:
             fail("{}: no `rust_analyzer_toolchain` is registered for the current platform".format(ctx.label))
         return []
 
-    files = []
-    if toolchain.rust_analyzer:
-        files.append(toolchain.rust_analyzer)
-    if toolchain.proc_macro_srv:
-        files.append(toolchain.proc_macro_srv)
-    if toolchain.rustc:
-        files.append(toolchain.rustc)
-
     return [
         toolchain,
         toolchain.make_variables,
+        # A `genrule` sees only the `files` of its `tools`, and this rule is
+        # not executable so its runfiles are never used. The whole sysroot has
+        # to be in `files`.
         DefaultInfo(
-            files = depset(files),
+            files = toolchain.all_files,
+            runfiles = ctx.runfiles(transitive_files = toolchain.all_files),
         ),
     ]
 
@@ -436,10 +539,14 @@ rust_analyzer_toolchain_alias = rule(
     doc = """\
 A target standing in for the `rust_analyzer_toolchain` resolved for the current platform.
 
-The alias forwards the toolchain's providers, its Make variables and the
-`rust-analyzer`, proc-macro server and `rustc` binaries it carries.
+The alias forwards the toolchain's providers, its Make variables
+(`$(RUST_ANALYZER)`, `$(RUST_ANALYZER_PROC_MACRO_SRV)`, ...) and its files:
+the sysroot `rust-analyzer` and the proc-macro server run from, so that they
+run from a `genrule`'s `tools` on any executor.
 `@rules_rust//rust/toolchain:current_rust_analyzer_toolchain` is the alias
 `rules_rust` declares.
+
+This follows `cc_toolchain_alias` from `rules_cc`.
 """,
     implementation = _rust_analyzer_toolchain_alias_impl,
     attrs = {
@@ -449,44 +556,29 @@ The alias forwards the toolchain's providers, its Make variables and the
         ),
     },
     toolchains = [
-        config_common.toolchain_type(str(Label("@rules_rust//rust/rust_analyzer:toolchain_type")), mandatory = False),
+        config_common.toolchain_type(rust_common.rust_analyzer_toolchain_type, mandatory = False),
     ],
 )
 
 def _rust_analyzer_detect_sysroot_impl(ctx):
-    rust_analyzer_toolchain = ctx.toolchains[Label("@rules_rust//rust/rust_analyzer:toolchain_type")]
+    toolchain = ctx.toolchains[rust_common.rust_analyzer_toolchain_type]
 
-    if not rust_analyzer_toolchain.rustc_srcs:
-        fail(
-            "Current Rust-Analyzer toolchain doesn't contain rustc sources in `rustc_srcs` attribute.",
-            "These are needed by rust-analyzer.",
-        )
-
-    rustc_srcs = rust_analyzer_toolchain.rustc_srcs
-    sysroot_src = rustc_srcs.label.package + "/" + rust_analyzer_toolchain.rustc_srcs_path
-
-    if rustc_srcs.label.workspace_root:
-        sysroot_src = _OUTPUT_BASE_TEMPLATE + rustc_srcs.label.workspace_root + "/" + sysroot_src
-    else:
-        sysroot_src = _WORKSPACE_TEMPLATE + sysroot_src
-
-    rustc = rust_analyzer_toolchain.rustc
-    sysroot_dir, _, bin_dir = rustc.dirname.rpartition("/")
-    if bin_dir != "bin":
-        fail("The rustc path is expected to be relative to the sysroot as `bin/rustc`. Instead got: {}".format(
-            rustc.path,
-        ))
-
-    sysroot = _OUTPUT_BASE_TEMPLATE + sysroot_dir
+    if not toolchain.sysroot_src:
+        fail((
+            "{}: the `rust_analyzer_toolchain` resolved for this platform sets no `rust_src`. " +
+            "rust-analyzer needs the sources of the standard library, the `rust-src` component of the release."
+        ).format(ctx.label))
 
     toolchain_info = {
-        "sysroot": sysroot,
-        "sysroot_src": sysroot_src,
-        # Empty string when the toolchain doesn't declare a version
-        # (user-supplied rust_analyzer_toolchain that omits the attr).
-        # The Rust-side consumer treats empty as "assume oldest" so
-        # forward-compatible features stay off in that case.
-        "version": rust_analyzer_toolchain.version,
+        # The derived sysroot is an output tree: rust-analyzer runs its
+        # `bin/rustc` and finds `libexec/rust-analyzer-proc-macro-srv` there.
+        "sysroot": _EXEC_ROOT_TEMPLATE + toolchain.sysroot,
+        "sysroot_src": toolchain.sysroot_src,
+        # The release of the `rust_toolchain`, for the generator to gate
+        # the `rust-project.json` features rust-analyzer learned over time.
+        # Empty when the toolchain does not state it; the generator then
+        # assumes the oldest supported rust-analyzer.
+        "version": toolchain.version,
     }
 
     output = ctx.actions.declare_file(ctx.label.name + ".rust_analyzer_toolchain.json")
@@ -495,15 +587,25 @@ def _rust_analyzer_detect_sysroot_impl(ctx):
         content = json.encode_indent(toolchain_info, indent = " " * 4),
     )
 
-    return [DefaultInfo(files = depset([output]))]
+    return [
+        DefaultInfo(files = depset([output])),
+        # The generator builds this group alongside the crate specs, so that
+        # the sysroot the file describes exists in the output base the
+        # discovery build runs in, however many builds and `bazel clean`s
+        # ago rust-analyzer was set up.
+        OutputGroupInfo(
+            rust_analyzer_toolchain = depset([output], transitive = [toolchain.all_files]),
+        ),
+    ]
 
 rust_analyzer_detect_sysroot = rule(
     implementation = _rust_analyzer_detect_sysroot_impl,
     toolchains = [
-        "@rules_rust//rust:toolchain_type",
-        "@rules_rust//rust/rust_analyzer:toolchain_type",
+        rust_common.rust_analyzer_toolchain_type,
     ],
     doc = dedent("""\
-        Detect the sysroot and store in a file for use by the gen_rust_project tool.
+        Describe the sysroot of the resolved `rust_analyzer_toolchain` in a
+        file for `@rules_rust//tools/rust_analyzer`, and lay the sysroot out
+        in the `rust_analyzer_toolchain` output group.
     """),
 )
