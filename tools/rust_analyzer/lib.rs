@@ -543,7 +543,10 @@ fn generate_crate_info(
         // workspace; the caller decides if the partial result is usable.
         .arg("--keep_going")
         .arg("--norun_validations")
-        .arg("--remote_download_all")
+        // The requested output groups of the top-level targets are all
+        // that has to be on disk; intermediate outputs of a remote build
+        // can stay remote.
+        .arg("--remote_download_toplevel")
         .arg(format!(
             "--aspects={rules_rust}//rust:defs.bzl%rust_analyzer_aspect"
         ))
@@ -552,6 +555,8 @@ fn generate_crate_info(
         // Make BEP report URIs whether or not the file lives in the local
         // execution root, so bep.rs has a consistent shape to parse.
         .arg("--build_event_publish_all_actions")
+        // Negative patterns (`-//vendored/...`) are targets, not options.
+        .arg("--")
         // The sysroot description, laid out in this output base.
         .arg(format!("{rules_rust}{TOOLCHAIN_TARGET}"))
         .args(targets)
