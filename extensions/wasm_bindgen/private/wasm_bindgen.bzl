@@ -137,10 +137,22 @@ def _rust_wasm_bindgen_impl(ctx):
     if ClippyInfo in crate:
         providers.append(crate[ClippyInfo])
 
+    # Forward the output groups of the aspects applied to `wasm_file`, so a
+    # build of this target with those aspects yields them: the lints, and
+    # everything the rust-analyzer project generator asks for (the crate
+    # specs, the proc-macro dylibs, the build script outputs and the
+    # generated sources of the wasm32 configuration).
     if OutputGroupInfo in crate:
         output_info = crate[OutputGroupInfo]
         output_groups = {}
-        for group in ["rusfmt_checks", "clippy_checks", "rust_analyzer_crate_spec"]:
+        for group in [
+            "rustfmt_checks",
+            "clippy_checks",
+            "rust_analyzer_crate_spec",
+            "rust_analyzer_proc_macro_dylib",
+            "rust_analyzer_src",
+            "rust_generated_srcs",
+        ]:
             if hasattr(output_info, group):
                 output_groups[group] = getattr(output_info, group)
 
