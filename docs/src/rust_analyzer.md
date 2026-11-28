@@ -101,6 +101,41 @@ The `vscode` subcommand adds:
 - **Format-on-save** via the Bazel-toolchain rustfmt.
 - **Workspace reload** on watched `BUILD` / `MODULE.bazel` changes.
 
+## Principles
+
+The integration follows a few rules, so that it behaves the same on every
+machine and branch:
+
+- **Bazel provides everything.** `rust-analyzer`, its proc-macro server,
+  `rustfmt`, the `rustc` rust-analyzer queries and the standard library
+  sources all come from the Rust release of the `rust_toolchain` in use,
+  through the `rust_analyzer_toolchain` registered beside it. No `rustup`,
+  `cargo` or `PATH` entry takes part; the editor is pointed at launcher
+  shims which resolve to the Bazel-fetched binaries.
+- **Bazel drives everything.** Discovery and flycheck only ever invoke
+  `bazel`, against the analyzer's own server inside your output base. Your
+  server is never locked by the IDE and its analysis cache never discarded.
+- **Bazel owns all state.** The sysroot rust-analyzer uses is a Bazel
+  output, the analyzer server lives inside your output base, and
+  `bazel clean --expunge` removes all of it. The only files the integration
+  leaves in the checkout are the gitignored launcher directory `setup`
+  installs.
+- **Discovery is analysis, not a build.** The crate graph comes out of
+  Bazel's analysis phase; a crate which does not compile is still in the
+  project, and only the artifacts rust-analyzer loads are built.
+- **Consistent across branches.** The installed tools follow the
+  `rules_rust` of the checkout they run in, falling back to the older
+  discovery scheme where needed, so a branch switch needs no new `setup`.
+- **Linux and macOS behave the same; Windows is best effort.**
+
+One known deviation: rust-analyzer enriches its view of the standard library
+by running `cargo metadata` on the library sources when it finds a `cargo`
+through a `rustup` proxy on `PATH`, fetching the standard library's own
+dependency crates through Cargo. Without one it stitches the standard
+library crates together itself, which is what a machine with no Rust install
+gets. Describing those crates from Bazel-fetched sources is the way to close
+this gap.
+
 ## Toolchain
 
 Everything rust-analyzer runs comes from Bazel: the `rust-analyzer` binary,
@@ -241,10 +276,9 @@ Switch any time by re-running `setup` with or without the flag.
 
 ## Discovered targets
 
-Discovery resolves the package's targets (`//pkg:all`), or `//...` for
-the whole workspace, with `bazel query`, keeps the Rust rule targets and
-their direct dependents, and reads their crate graph with `bazel cquery`.
-Targets tagged `manual` are included. Incompatible targets are skipped.
+Whole-workspace discovery starts from `//...` and per-package discovery
+from the saved file's package (see "How discovery works"). Targets tagged
+`manual` are included. Incompatible targets are skipped.
 
 In a large or mixed-language workspace, limit whole-workspace discovery
 to the targets you edit:
