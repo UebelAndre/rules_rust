@@ -331,7 +331,8 @@ fn main() -> Result<()> {
     // Only VSCode goes through launcher shims; other IDEs bake
     // absolute toolchain paths into their snippets.
     if matches!(ide, IdeCmd::Vscode(_)) {
-        install_toolchain_launchers(&launcher_dir, runfiles, &toolchain)?;
+        let repair = RepairCommand::from_invocation(&workspace, std::env::args().skip(1));
+        install_toolchain_launchers(&launcher_dir, runfiles, &toolchain, &repair)?;
     }
 
     // Apply user_config edits before per-IDE dispatch so the runners
@@ -693,45 +694,92 @@ fn install_source_binaries(dir: &Utf8Path, runfiles: &Runfiles) -> Result<()> {
     ] {
         let src = lookup_runfile(runfiles, rlocation)?;
         let dest = dir.join(filename);
-        fs::copy(&src, &dest).with_context(|| format!("copying {src} -> {dest}"))?;
-        set_executable(&dest)?;
+        install_binary(&src, &dest)?;
     }
     Ok(())
 }
 
 /// Assumes `dir` already exists — `install_source_binaries`, called
 /// earlier in `main`, creates it.
+/// How a launcher shim restores its target when it is gone: the toolchain
+/// binaries live in the external repositories of the output base, which a
+/// `bazel clean --expunge` removes, and rerunning this very `setup`
+/// invocation fetches them again and rewrites the paths. Recorded in
+/// `launcher_paths.json` under the `repair` key.
+struct RepairCommand {
+    workspace: Utf8PathBuf,
+    command: Vec<String>,
+}
+
+impl RepairCommand {
+    /// The `bazel run` of `setup` with the arguments of this invocation,
+    /// minus `--clean`, which must not run on every repair.
+    fn from_invocation(workspace: &Utf8Path, args: impl Iterator<Item = String>) -> Self {
+        let mut command = vec![
+            "bazel".to_owned(),
+            "run".to_owned(),
+            "@rules_rust//tools/rust_analyzer:setup".to_owned(),
+            "--".to_owned(),
+        ];
+        command.extend(args.filter(|arg| arg != "--clean"));
+        Self {
+            workspace: workspace.to_path_buf(),
+            command,
+        }
+    }
+}
+
+/// Copy a binary into the launcher dir by writing beside it and renaming
+/// over the destination. A launcher repairing itself runs `setup` while it
+/// is itself the file being replaced, and Linux refuses to open a running
+/// executable for writing (`ETXTBSY`); the rename swaps the directory
+/// entry and leaves the running copy its inode.
+fn install_binary(src: &Utf8Path, dest: &Utf8Path) -> Result<()> {
+    let staged = dest.with_extension("tmp");
+    fs::copy(src, &staged).with_context(|| format!("copying {src} -> {staged}"))?;
+    set_executable(&staged)?;
+    fs::rename(&staged, dest).with_context(|| format!("renaming {staged} -> {dest}"))
+}
+
 fn install_toolchain_launchers(
     dir: &Utf8Path,
     runfiles: &Runfiles,
     toolchain: &ToolchainBinaries,
+    repair: &RepairCommand,
 ) -> Result<()> {
     let launcher_src = lookup_runfile(runfiles, env!("LAUNCHER_RLOCATIONPATH"))?;
     for logical in LAUNCHER_LOGICAL_NAMES {
         let dest = dir.join(launcher_filename(logical));
-        fs::copy(&launcher_src, &dest)
-            .with_context(|| format!("copying {launcher_src} -> {dest}"))?;
-        set_executable(&dest)?;
+        install_binary(&launcher_src, &dest)?;
     }
-    write_launcher_paths_json(&dir.join(LAUNCHER_PATHS_JSON), toolchain)
+    write_launcher_paths_json(&dir.join(LAUNCHER_PATHS_JSON), toolchain, repair)
 }
 
-fn write_launcher_paths_json(path: &Utf8Path, toolchain: &ToolchainBinaries) -> Result<()> {
+fn write_launcher_paths_json(
+    path: &Utf8Path,
+    toolchain: &ToolchainBinaries,
+    repair: &RepairCommand,
+) -> Result<()> {
     // Fully generated — plain serde_json (unlike the CST-merged
     // settings.json / .code-workspace paths).
-    let map = Value::Object(
-        LAUNCHER_LOGICAL_NAMES
-            .iter()
-            .map(|logical| {
-                let target = toolchain_target_for(logical, toolchain);
-                (
-                    (*logical).to_owned(),
-                    Value::String(target.as_str().to_owned()),
-                )
-            })
-            .collect(),
+    let mut map: serde_json::Map<String, Value> = LAUNCHER_LOGICAL_NAMES
+        .iter()
+        .map(|logical| {
+            let target = toolchain_target_for(logical, toolchain);
+            (
+                (*logical).to_owned(),
+                Value::String(target.as_str().to_owned()),
+            )
+        })
+        .collect();
+    map.insert(
+        "repair".to_owned(),
+        json!({
+            "workspace": repair.workspace.as_str(),
+            "command": repair.command,
+        }),
     );
-    let mut json = serde_json::to_string_pretty(&map)?;
+    let mut json = serde_json::to_string_pretty(&Value::Object(map))?;
     json.push('\n');
     write_text(path.as_std_path(), &json)
 }
@@ -2092,9 +2140,28 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).unwrap();
         let out = Utf8PathBuf::try_from(tmp.join("launcher_paths.json")).unwrap();
-        write_launcher_paths_json(&out, &dummy_toolchain()).unwrap();
+        let repair = RepairCommand::from_invocation(
+            Utf8Path::new("/ws"),
+            ["--clean", "vscode", "--no-code-workspace"]
+                .into_iter()
+                .map(str::to_owned),
+        );
+        write_launcher_paths_json(&out, &dummy_toolchain(), &repair).unwrap();
         let parsed: Value = serde_json::from_str(&fs::read_to_string(&out).unwrap()).unwrap();
         let obj = parsed.as_object().unwrap();
+        // The repair reruns this setup invocation, minus `--clean`.
+        assert_eq!(obj["repair"]["workspace"], json!("/ws"));
+        assert_eq!(
+            obj["repair"]["command"],
+            json!([
+                "bazel",
+                "run",
+                "@rules_rust//tools/rust_analyzer:setup",
+                "--",
+                "vscode",
+                "--no-code-workspace"
+            ])
+        );
         assert_eq!(
             obj.get("rust_analyzer").unwrap().as_str().unwrap(),
             "/obase/external/ra/rust-analyzer"
