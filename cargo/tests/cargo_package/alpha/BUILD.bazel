@@ -1,0 +1,53 @@
+load("//cargo:defs.bzl", "cargo_package")
+load("//rust:defs.bzl", "rust_binary", "rust_library")
+
+package(default_visibility = ["//cargo/tests/cargo_package:__subpackages__"])
+
+exports_files(["Cargo.toml"])
+
+rust_library(
+    name = "alpha",
+    srcs = ["src/lib.rs"],
+    aliases = {
+        "//cargo/3rdparty/crates:semver": "semver_crate",
+    },
+    compile_data = ["src/notes.md"],
+    edition = "2021",
+    deps = [
+        "//cargo/3rdparty/crates:semver",
+        "//cargo/tests/cargo_package/beta",
+    ],
+)
+
+rust_binary(
+    name = "alpha-cli",
+    srcs = ["src/main.rs"],
+    edition = "2021",
+    deps = [
+        ":alpha",
+        "//cargo/3rdparty/crates:toml",
+    ],
+)
+
+cargo_package(
+    name = "alpha.cargo",
+    bins = [":alpha-cli"],
+    cargo_features = {
+        "default": ["extra"],
+        "extra": [],
+    },
+    categories = ["development-tools"],
+    crate = ":alpha",
+    dependencies = {
+        "cargo-package-beta": "0.2",
+        "semver_crate": "1.0",
+        "toml": "0.8",
+    },
+    description = "A fixture for cargo_package with registry and path dependencies.",
+    keywords = ["bazel"],
+    license = "Apache-2.0",
+    package = "cargo-package-alpha",
+    readme = "README.md",
+    repository = "https://github.com/bazelbuild/rules_rust",
+    version = "0.1.0",
+)

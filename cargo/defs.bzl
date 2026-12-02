@@ -20,6 +20,11 @@ load(
     _cargo_env = "cargo_env",
 )
 load(
+    "//cargo:cargo_package.bzl",
+    _cargo_package = "cargo_package",
+    _cargo_workspace = "cargo_workspace",
+)
+load(
     "//cargo:cargo_toolchain.bzl",
     _cargo_toolchain = "cargo_toolchain",
     _cargo_toolchain_alias = "cargo_toolchain_alias",
@@ -35,6 +40,9 @@ cargo_env = _cargo_env
 
 cargo_build_script = _cargo_build_script
 cargo_dep_env = _cargo_dep_env
+
+cargo_package = _cargo_package
+cargo_workspace = _cargo_workspace
 
 cargo_toolchain = _cargo_toolchain
 cargo_toolchain_alias = _cargo_toolchain_alias

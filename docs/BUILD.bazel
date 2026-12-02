@@ -49,6 +49,17 @@ stardoc(
 )
 
 stardoc(
+    name = "cargo_package",
+    out = "src/cargo_package.md",
+    input = "@rules_rust//cargo:cargo_package.bzl",
+    symbol_names = [
+        "cargo_package",
+        "cargo_workspace",
+    ],
+    deps = [":all_docs"],
+)
+
+stardoc(
     name = "extract_cargo_lints",
     out = "src/extract_cargo_lints.md",
     input = "@rules_rust//cargo:extract_cargo_lints.bzl",

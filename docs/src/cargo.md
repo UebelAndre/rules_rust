@@ -16,6 +16,12 @@ generated env vars, `[lints]` tables) without switching build systems.
 - [cargo_env](./cargo_env.md) — Helper that returns Cargo's standard
   `CARGO_*` env-var dict, used by rules that need to reproduce Cargo's
   compilation environment.
+- [cargo_package](./cargo_package.md) — Declare a Bazel crate as a Cargo
+  package and, through `cargo_workspace`, render the `Cargo.toml` files that
+  publish it. Dependencies resolve to `crate_universe` crates or to other
+  packages in the workspace; anything else fails the build. Dependencies
+  behind a `select()` are described by analyzing the workspace's `platforms`
+  and writing `[target.'cfg(...)'.dependencies]` tables.
 - [extract_cargo_lints](./extract_cargo_lints.md) — Read the `[lints]` table
   from a `Cargo.toml` and produce a [`rust_lint_config`](./rust_lint_config.md)
   target from it, so Cargo-defined lints apply to Bazel-built crates.

@@ -1,0 +1,68 @@
+"""Tests for `cargo_package` and `cargo_workspace`.
+
+The checked-in `Cargo.toml` files are the expected output. Copy the files under
+`bazel-bin/cargo/tests/cargo_package/workspace/` over them to update.
+"""
+
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("//cargo:defs.bzl", "cargo_workspace")
+load("//rust/platform:triple_mappings.bzl", "triple_to_constraint_set")
+
+# Two platforms every host has a toolchain for, so the rendered manifests are
+# the same on every CI machine.
+[
+    platform(
+        name = triple,
+        constraint_values = triple_to_constraint_set(triple),
+    )
+    for triple in [
+        "wasm32-unknown-unknown",
+        "wasm32-wasip1",
+    ]
+]
+
+cargo_workspace(
+    name = "workspace",
+    packages = [
+        "//cargo/tests/cargo_package/alpha:alpha.cargo",
+        "//cargo/tests/cargo_package/beta:beta.cargo",
+        "//cargo/tests/cargo_package/gamma:gamma.cargo",
+    ],
+    platforms = [
+        ":wasm32-unknown-unknown",
+        ":wasm32-wasip1",
+    ],
+)
+
+[
+    (
+        filegroup(
+            name = "{}_manifest".format(name),
+            srcs = [":workspace"],
+            output_group = group,
+        ),
+        diff_test(
+            name = "{}_manifest_test".format(name),
+            failure_message = "The manifest is out of date. Copy it from `bazel-bin/cargo/tests/cargo_package/workspace/`.",
+            file1 = manifest,
+            file2 = ":{}_manifest".format(name),
+        ),
+    )
+    for name, group, manifest in [
+        ("root", "workspace", "Cargo.toml"),
+        ("alpha", "cargo-package-alpha", "//cargo/tests/cargo_package/alpha:Cargo.toml"),
+        ("beta", "cargo-package-beta", "//cargo/tests/cargo_package/beta:Cargo.toml"),
+        ("gamma", "cargo-package-gamma", "//cargo/tests/cargo_package/gamma:Cargo.toml"),
+    ]
+]
+
+build_test(
+    name = "fixtures_build_test",
+    targets = [
+        "//cargo/tests/cargo_package/alpha",
+        "//cargo/tests/cargo_package/alpha:alpha-cli",
+        "//cargo/tests/cargo_package/beta",
+        "//cargo/tests/cargo_package/gamma",
+    ],
+)

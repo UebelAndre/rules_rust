@@ -1,0 +1,25 @@
+load("//cargo:defs.bzl", "cargo_package")
+load("//rust:defs.bzl", "rust_library")
+
+package(default_visibility = ["//cargo/tests/cargo_package:__subpackages__"])
+
+exports_files(["Cargo.toml"])
+
+rust_library(
+    name = "gamma",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+    deps = ["//cargo/3rdparty/crates:semver"] + select({
+        "@platforms//os:wasi": ["//cargo/3rdparty/crates:pathdiff"],
+        "//conditions:default": [],
+    }),
+)
+
+cargo_package(
+    name = "gamma.cargo",
+    crate = ":gamma",
+    description = "A fixture whose dependencies differ by platform.",
+    license = "Apache-2.0",
+    package = "cargo-package-gamma",
+    version = "0.3.0",
+)

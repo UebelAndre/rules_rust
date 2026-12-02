@@ -38,7 +38,13 @@ copy_file(
 )
 
 bzl_library(
+    name = "package_metadata_bzl",
+    srcs = ["@package_metadata//providers:package_metadata_info.bzl"],
+)
+
+bzl_library(
     name = "bzl_lib",
     srcs = glob(["**/*.bzl"]),
     visibility = ["//:__subpackages__"],
+    deps = [":package_metadata_bzl"],
 )

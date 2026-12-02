@@ -1,0 +1,21 @@
+load("//cargo:defs.bzl", "cargo_package")
+load("//rust:defs.bzl", "rust_library")
+
+package(default_visibility = ["//cargo/tests/cargo_package:__subpackages__"])
+
+exports_files(["Cargo.toml"])
+
+rust_library(
+    name = "beta",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+)
+
+cargo_package(
+    name = "beta.cargo",
+    crate = ":beta",
+    description = "A leaf fixture for cargo_package.",
+    license = "Apache-2.0",
+    package = "cargo-package-beta",
+    version = "0.2.0",
+)

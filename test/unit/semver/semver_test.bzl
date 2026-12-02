@@ -3,7 +3,7 @@
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
 
 # buildifier: disable=bzl-visibility
-load("//rust/private:semver.bzl", "semver")
+load("//rust/private:semver.bzl", "semver", "semver_matches")
 
 def _semver_basic_test_impl(ctx):
     env = unittest.begin(ctx)
@@ -191,6 +191,67 @@ semver_with_build_test = unittest.make(_semver_with_build_test_impl)
 semver_edge_cases_test = unittest.make(_semver_edge_cases_test_impl)
 semver_real_world_examples_test = unittest.make(_semver_real_world_examples_test_impl)
 
+def _semver_matches_test_impl(ctx):
+    env = unittest.begin(ctx)
+
+    def matches(requirement, version):
+        return semver_matches(requirement, semver(version))
+
+    # Caret, the default.
+    asserts.true(env, matches("1.0", "1.0.25"))
+    asserts.true(env, matches("1.0", "1.9.0"))
+    asserts.false(env, matches("1.0", "2.0.0"))
+    asserts.false(env, matches("1.0", "0.9.9"))
+    asserts.true(env, matches("^1", "1.0.0"))
+    asserts.true(env, matches("0.2", "0.2.5"))
+    asserts.false(env, matches("0.2", "0.3.0"))
+    asserts.true(env, matches("0.0.3", "0.0.3"))
+    asserts.false(env, matches("0.0.3", "0.0.4"))
+    asserts.true(env, matches("0.0", "0.0.9"))
+    asserts.false(env, matches("0.0", "0.1.0"))
+    asserts.true(env, matches("0", "0.9.9"))
+    asserts.false(env, matches("0", "1.0.0"))
+
+    # Tilde.
+    asserts.true(env, matches("~1.2", "1.2.9"))
+    asserts.false(env, matches("~1.2", "1.3.0"))
+    asserts.true(env, matches("~1.2.3", "1.2.4"))
+    asserts.false(env, matches("~1.2.3", "1.2.2"))
+    asserts.true(env, matches("~1", "1.9.0"))
+    asserts.false(env, matches("~1", "2.0.0"))
+
+    # Wildcards.
+    asserts.true(env, matches("*", "7.7.7"))
+    asserts.true(env, matches("1.*", "1.9.9"))
+    asserts.false(env, matches("1.*", "2.0.0"))
+    asserts.true(env, matches("1.2.*", "1.2.9"))
+    asserts.false(env, matches("1.2.*", "1.3.0"))
+
+    # Comparison operators, including partial versions.
+    asserts.true(env, matches("=1.0.25", "1.0.25"))
+    asserts.false(env, matches("=1.0.25", "1.0.26"))
+    asserts.true(env, matches("=1.0", "1.0.9"))
+    asserts.false(env, matches("=1.0", "1.1.0"))
+    asserts.true(env, matches(">=1.2, <1.5", "1.4.0"))
+    asserts.false(env, matches(">=1.2, <1.5", "1.5.0"))
+    asserts.true(env, matches(">1.2", "1.3.0"))
+    asserts.false(env, matches(">1.2", "1.2.9"))
+    asserts.true(env, matches(">1.2.3", "1.2.4"))
+    asserts.true(env, matches("<=1.2", "1.2.9"))
+    asserts.false(env, matches("<=1.2", "1.3.0"))
+    asserts.true(env, matches("<1.2", "1.1.9"))
+    asserts.false(env, matches("<1.2", "1.2.0"))
+
+    # Pre-releases and build metadata.
+    asserts.false(env, matches("1.0", "1.0.0-beta.1"))
+    asserts.true(env, matches("1.0.0-beta", "1.0.0-beta.1"))
+    asserts.true(env, matches("1.0.0-beta", "1.0.1"))
+    asserts.true(env, matches("1.1", "1.1.1+spec-1.1.0"))
+
+    return unittest.end(env)
+
+semver_matches_test = unittest.make(_semver_matches_test_impl)
+
 def semver_test_suite(name):
     """Entry-point macro called from the BUILD file.
 
@@ -204,4 +265,5 @@ def semver_test_suite(name):
         semver_with_build_test,
         semver_edge_cases_test,
         semver_real_world_examples_test,
+        semver_matches_test,
     )

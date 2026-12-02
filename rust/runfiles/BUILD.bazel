@@ -1,3 +1,5 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("//cargo:defs.bzl", "cargo_package", "cargo_workspace")
 load(
     "//rust:defs.bzl",
     "rust_doc",
@@ -21,4 +23,26 @@ rust_test(
 rust_doc(
     name = "runfiles_doc",
     crate = ":runfiles",
+)
+
+cargo_package(
+    name = "runfiles.cargo",
+    crate = ":runfiles",
+    description = "Runfiles lookup library for Bazel-built Rust binaries and tests.",
+    keywords = ["bazel"],
+    license = "Apache-2.0",
+    repository = "https://github.com/bazelbuild/rules_rust/tree/main/rust/runfiles",
+    version = "0.3.0",
+)
+
+cargo_workspace(
+    name = "cargo",
+    packages = [":runfiles.cargo"],
+)
+
+diff_test(
+    name = "cargo_toml_test",
+    failure_message = "`Cargo.toml` is out of date. Copy `bazel-bin/rust/runfiles/cargo/Cargo.toml` over it.",
+    file1 = "Cargo.toml",
+    file2 = ":cargo",
 )

@@ -1,0 +1,82 @@
+"""Packages whose `dependencies` disagree with the dependency tree.
+
+The workspaces fail analysis on purpose. They are incompatible unless the
+`analysis_tests` flag is set, which only the analysis tests do.
+"""
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//cargo:defs.bzl", "cargo_package", "cargo_workspace")
+load("//rust:defs.bzl", "rust_library")
+load(":cargo_package_test.bzl", "cargo_package_test_suite")
+
+bool_flag(
+    name = "analysis_tests",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "analysis_tests_enabled",
+    flag_values = {":analysis_tests": "True"},
+)
+
+_ANALYSIS_TESTS_ONLY = select({
+    ":analysis_tests_enabled": [],
+    "//conditions:default": ["@platforms//:incompatible"],
+})
+
+rust_library(
+    name = "negative",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+    deps = ["//cargo/3rdparty/crates:semver"],
+)
+
+cargo_package(
+    name = "unknown_dependency.cargo",
+    crate = ":negative",
+    dependencies = {"serde": "1.0"},
+    version = "0.0.1",
+)
+
+cargo_workspace(
+    name = "unknown_dependency",
+    packages = [":unknown_dependency.cargo"],
+    target_compatible_with = _ANALYSIS_TESTS_ONLY,
+)
+
+cargo_package(
+    name = "mismatched_requirement.cargo",
+    crate = ":negative",
+    dependencies = {"semver": "2.0"},
+    version = "0.0.1",
+)
+
+cargo_workspace(
+    name = "mismatched_requirement",
+    packages = [":mismatched_requirement.cargo"],
+    target_compatible_with = _ANALYSIS_TESTS_ONLY,
+)
+
+rust_library(
+    name = "negative_select",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+    deps = ["//cargo/3rdparty/crates:semver"] + select({
+        "@platforms//os:windows": ["//cargo/3rdparty/crates:pathdiff"],
+        "//conditions:default": [],
+    }),
+)
+
+cargo_package(
+    name = "select_without_platforms.cargo",
+    crate = ":negative_select",
+    version = "0.0.1",
+)
+
+cargo_workspace(
+    name = "select_without_platforms",
+    packages = [":select_without_platforms.cargo"],
+    target_compatible_with = _ANALYSIS_TESTS_ONLY,
+)
+
+cargo_package_test_suite(name = "cargo_package_test_suite")

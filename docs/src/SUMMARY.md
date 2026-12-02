@@ -30,6 +30,7 @@
     - [cargo](./cargo.md)
         - [cargo_build_script](./cargo_build_script.md)
         - [cargo_env](./cargo_env.md)
+        - [cargo_package](./cargo_package.md)
         - [extract_cargo_lints](./extract_cargo_lints.md)
     - [rust_analyzer](./rust_analyzer.md)
     - [unpretty](./unpretty.md)
