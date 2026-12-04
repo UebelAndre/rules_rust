@@ -1,11 +1,9 @@
 {
-  "checksum": "b2ac689d645f7c1554121f5400b7e241f2500ef88fe5326870cf5655b4ec699b",
+  "checksum": "a1d7389940e3580f162a5c36989abb799be962dedc627e878dc3e35b293fbf78",
   "crates": {
     "cfg-if 1.0.0": {
       "common_attrs": {"edition": "2018"},
       "license": "MIT/Apache-2.0",
-      "license_file": "LICENSE-APACHE",
-      "package_url": "https://github.com/alexcrichton/cfg-if",
       "repository": {
         "Http": {
           "sha256": "baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd",

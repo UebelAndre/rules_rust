@@ -1,5 +1,5 @@
 {
-  "checksum": "fb4c631b300091eec40545ac27e3374f4b726c83174c0667b0dc0287fc4134cc",
+  "checksum": "c12b8b67b71ef9111254b68bd4eb9a57b83451b08cf61ab01dd3e96f3be10206",
   "crates": {
     "direct-cargo-bazel-deps 0.0.1": {
       "common_attrs": {
@@ -22,7 +22,6 @@
         "extra_deps": [":build_script_build"]
       },
       "license": "Apache-2.0",
-      "package_url": "https://github.com/bazelbuild/rules_rust",
       "repository": {
         "Http": {
           "sha256": "08c67aba3a29c3dc187eaf8080107404abfaee1ae893a02c43a362343ca73286",

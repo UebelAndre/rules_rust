@@ -1,5 +1,5 @@
 {
-  "checksum": "31cdccdb0e23d0ba89f18b997176b9706f2b61b5b0f65e985fe6c6b4b9229d5c",
+  "checksum": "25823c55bdab014b5d2ac11a19e363bdf5fbdbef93084afb808a6b567a2d95e9",
   "crates": {
     "direct-cargo-bazel-deps 0.0.1": {
       "common_attrs": {
@@ -18,8 +18,6 @@
     "lazy_static 1.5.0": {
       "common_attrs": {"edition": "2015"},
       "license": "MIT OR Apache-2.0",
-      "license_file": "LICENSE-APACHE",
-      "package_url": "https://github.com/rust-lang-nursery/lazy-static.rs",
       "repository": {
         "Http": {
           "sha256": "bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe",

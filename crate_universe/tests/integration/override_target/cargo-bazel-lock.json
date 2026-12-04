@@ -1,5 +1,5 @@
 {
-  "checksum": "20ad7599b555882f74f198050f51ed29f1b512e7806442ecd0b26adc85cdecfb",
+  "checksum": "468d4789f5a475cdeb55b268777b89c82dd03443bcbfa7ff1610249e8930827a",
   "crates": {
     "anyhow 1.0.104": {
       "build_script_attrs": {},
@@ -9,8 +9,6 @@
         "extra_deps": [":build_script_build"]
       },
       "license": "MIT OR Apache-2.0",
-      "license_file": "LICENSE-APACHE",
-      "package_url": "https://github.com/dtolnay/anyhow",
       "repository": {
         "Http": {
           "sha256": "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470",
@@ -66,8 +64,6 @@
         "extra_deps": [":build_script_build"]
       },
       "license": "MIT OR Apache-2.0",
-      "license_file": "LICENSE-APACHE",
-      "package_url": "https://github.com/dtolnay/paste",
       "repository": {
         "Http": {
           "sha256": "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a",
