@@ -160,8 +160,11 @@ def _annotation(
         build_script_use_default_shell_env (int, optional): Whether or not to include the default shell environment for the build
             script action.
         build_script_use_cc_toolchain (int, optional): Whether or not to pull in the resolved `cc_toolchain` when
-            running the build script. Set to `1` to force enable, `0` to force disable, or leave unset to
-            defer to the `@rules_rust//cargo/settings:use_cc_toolchain` build setting (defaults to enabled).
+            running the build script. Set to `1` to force enable or `0` to force disable. Left unset, a build
+            script only runs with it when it depends on a crate known to drive a C/C++ toolchain (`cc`,
+            `cmake`, `pkg-config`, ...) or is given dependencies by label, see
+            `infer_build_script_cc_toolchain` of `render_config`. Without it `CC`, `CXX` and `AR` point at
+            binaries which fail.
         compile_data (list, optional): A list of labels to add to a crate's `rust_library::compile_data` attribute.
         compile_data_glob (list, optional): A list of glob patterns to add to a crate's `rust_library::compile_data`
             attribute.

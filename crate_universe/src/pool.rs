@@ -31,7 +31,15 @@ struct RenderSettings<'a> {
     platforms_template: &'a str,
     generate_rules_license_metadata: bool,
     generate_cargo_toml_env_vars: bool,
+    /// Left out when set, which is the default, so that the hash of a closure
+    /// rendered with the default matches one from before the setting existed.
+    #[serde(skip_serializing_if = "is_true")]
+    infer_build_script_cc_toolchain: bool,
     supported_platform_triples: &'a BTreeSet<crate::utils::target_triple::TargetTriple>,
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
 }
 
 /// Computes the closure hash of every crate in `context`.
@@ -43,6 +51,7 @@ pub(crate) fn closure_hashes(context: &Context, config: &Config) -> BTreeMap<Cra
         platforms_template: &config.rendering.platforms_template,
         generate_rules_license_metadata: config.rendering.generate_rules_license_metadata,
         generate_cargo_toml_env_vars: config.rendering.generate_cargo_toml_env_vars,
+        infer_build_script_cc_toolchain: config.rendering.infer_build_script_cc_toolchain,
         supported_platform_triples: &config.supported_platform_triples,
     })
     .expect("render settings are serializable");

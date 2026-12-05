@@ -106,6 +106,12 @@ pub(crate) struct RenderConfig {
     #[serde(default = "default_generate_rules_license_metadata")]
     pub(crate) generate_rules_license_metadata: bool,
 
+    /// Whether every build script is rendered with an explicit
+    /// `use_cc_toolchain`: `1` when something suggests it drives a C/C++
+    /// toolchain, `0` otherwise.
+    #[serde(default = "default_infer_build_script_cc_toolchain")]
+    pub(crate) infer_build_script_cc_toolchain: bool,
+
     /// Whether to generate cargo_toml_env_vars targets.
     /// This is expected to always be true except for bootstrapping.
     pub(crate) generate_cargo_toml_env_vars: bool,
@@ -158,6 +164,7 @@ impl Default for RenderConfig {
             regen_command: String::default(),
             vendor_mode: Option::default(),
             generate_rules_license_metadata: default_generate_rules_license_metadata(),
+            infer_build_script_cc_toolchain: default_infer_build_script_cc_toolchain(),
             incompatible_no_root_alias_targets: false,
             crates_vendor_synthesizes_subpackages: false,
         }
@@ -222,6 +229,10 @@ fn default_generate_target_compatible_with() -> bool {
 
 fn default_generate_rules_license_metadata() -> bool {
     false
+}
+
+fn default_infer_build_script_cc_toolchain() -> bool {
+    true
 }
 
 /// A representation of some Git identifier used to represent the "revision" or "pin" of a checkout.

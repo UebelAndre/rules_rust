@@ -72,6 +72,59 @@ const FETCHED_PACKAGE_ENV: &str = "//cargo_manifest:env";
 /// crate's license text.
 const FETCHED_LICENSE_BZL: &str = "//cargo_manifest:license.bzl";
 
+/// Crates which drive a C/C++ toolchain from a build script.
+///
+/// A build script only runs with the resolved `cc_toolchain` when its crate
+/// is listed here or it depends on a crate which is, and is rendered with
+/// `use_cc_toolchain = 1`. Every other build script is rendered with
+/// `use_cc_toolchain = 0`, which keeps the toolchain's files out of its
+/// inputs and points `CC`, `CXX` and `AR` at binaries which fail.
+/// A crate which reaches a compiler some other way either gets added here or
+/// takes the `build_script_use_cc_toolchain` annotation.
+const CC_TOOLCHAIN_BUILD_SCRIPT_CRATES: &[&str] = &[
+    "autotools",
+    "bindgen",
+    "cc",
+    "cmake",
+    "cpp_build",
+    "cxx-build",
+    "gcc",
+    "nasm-rs",
+    "openssl-src",
+    "pkg-config",
+    "system-deps",
+    "vcpkg",
+];
+
+/// The `use_cc_toolchain` attribute of the build script of `krate`.
+///
+/// An annotation always wins. Without one, and with `infer`
+/// (`infer_build_script_cc_toolchain` of the render config) set, the attribute
+/// is always explicit: `1` for a build script which may drive a C/C++
+/// toolchain, one named by [CC_TOOLCHAIN_BUILD_SCRIPT_CRATES] or one given
+/// dependencies by label, which cannot be told apart, and `0` for every other
+/// one. The `//cargo/settings:use_cc_toolchain` build setting then only
+/// decides for build scripts which are not generated.
+fn build_script_use_cc_toolchain(krate: &CrateContext, infer: bool) -> Option<i32> {
+    let attrs = krate.build_script_attrs.as_ref()?;
+    if attrs.use_cc_toolchain.is_some() || !infer {
+        return attrs.use_cc_toolchain;
+    }
+
+    let drives_cc_toolchain = CC_TOOLCHAIN_BUILD_SCRIPT_CRATES.contains(&krate.name.as_str())
+        || attrs
+            .deps
+            .values()
+            .iter()
+            .any(|dep| CC_TOOLCHAIN_BUILD_SCRIPT_CRATES.contains(&dep.id.name.as_str()));
+
+    if drives_cc_toolchain || !attrs.extra_deps.is_empty() {
+        Some(1)
+    } else {
+        Some(0)
+    }
+}
+
 /// How a crate's targets get Cargo's `CARGO_PKG_*` variables.
 #[derive(Debug, PartialEq, Eq)]
 enum PackageEnvRendering {
@@ -937,7 +990,10 @@ impl Renderer {
                 platforms,
             ),
             use_default_shell_env: attrs.and_then(|a| a.use_default_shell_env),
-            use_cc_toolchain: attrs.and_then(|a| a.use_cc_toolchain),
+            use_cc_toolchain: build_script_use_cc_toolchain(
+                krate,
+                self.config.infer_build_script_cc_toolchain,
+            ),
             compile_data: make_data_with_exclude(
                 platforms,
                 attrs
@@ -1771,6 +1827,116 @@ mod test {
         assert!(build_file_content.contains("disable_pipelining = True"));
     }
 
+    /// A crate with nothing but a build script.
+    fn mock_build_script_crate(name: &str, attrs: BuildScriptAttributes) -> CrateContext {
+        CrateContext {
+            name: name.to_owned(),
+            version: VERSION_ZERO_ONE_ZERO,
+            package_url: None,
+            repository: None,
+            targets: BTreeSet::from([Rule::BuildScript(TargetAttributes {
+                crate_name: "build_script_build".to_owned(),
+                crate_root: Some("build.rs".to_owned()),
+                ..TargetAttributes::default()
+            })]),
+            library_target_name: None,
+            common_attrs: CommonAttributes::default(),
+            build_script_attrs: Some(attrs),
+            license: None,
+            license_ids: BTreeSet::default(),
+            license_file: None,
+            package_env: None,
+            additive_build_file_content: None,
+            disable_pipelining: false,
+            extra_aliased_targets: BTreeMap::default(),
+            alias_rule: None,
+            override_targets: BTreeMap::default(),
+            package_metadata: None,
+        }
+    }
+
+    fn mock_build_dependency(name: &str) -> CrateDependency {
+        CrateDependency {
+            id: CrateId::new(name.to_owned(), VERSION_ZERO_ONE_ZERO),
+            target: name.to_owned(),
+            alias: None,
+            local_path: None,
+        }
+    }
+
+    #[test]
+    fn build_script_without_a_cc_toolchain_crate_opts_out() {
+        let attrs = BuildScriptAttributes {
+            deps: Select::from_value(BTreeSet::from([mock_build_dependency("autocfg")])),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", attrs);
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(0));
+    }
+
+    #[test]
+    fn build_script_cc_toolchain_is_left_alone_without_inference() {
+        let krate = mock_build_script_crate("mock_crate", BuildScriptAttributes::default());
+        assert_eq!(build_script_use_cc_toolchain(&krate, false), None);
+
+        let annotated = BuildScriptAttributes {
+            use_cc_toolchain: Some(0),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", annotated);
+        assert_eq!(build_script_use_cc_toolchain(&krate, false), Some(0));
+    }
+
+    #[test]
+    fn build_script_depending_on_a_cc_toolchain_crate_keeps_it() {
+        let attrs = BuildScriptAttributes {
+            deps: Select::from_value(BTreeSet::from([
+                mock_build_dependency("autocfg"),
+                mock_build_dependency("cc"),
+            ])),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", attrs);
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(1));
+    }
+
+    #[test]
+    fn build_script_of_a_cc_toolchain_crate_keeps_it() {
+        let krate = mock_build_script_crate("openssl-src", BuildScriptAttributes::default());
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(1));
+    }
+
+    #[test]
+    fn build_script_with_dependencies_by_label_keeps_the_cc_toolchain() {
+        let attrs = BuildScriptAttributes {
+            extra_deps: Select::from_value(BTreeSet::from([Label::from_str(
+                "//third_party:native",
+            )
+            .unwrap()])),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", attrs);
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(1));
+    }
+
+    #[test]
+    fn build_script_cc_toolchain_annotation_wins() {
+        let forced_on = BuildScriptAttributes {
+            use_cc_toolchain: Some(1),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", forced_on);
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(1));
+
+        let forced_off = BuildScriptAttributes {
+            deps: Select::from_value(BTreeSet::from([mock_build_dependency("cc")])),
+            use_cc_toolchain: Some(0),
+            ..BuildScriptAttributes::default()
+        };
+        let krate = mock_build_script_crate("mock_crate", forced_off);
+        assert_eq!(build_script_use_cc_toolchain(&krate, true), Some(0));
+    }
+
     #[test]
     fn render_cargo_build_script() {
         let mut context = Context::default();
@@ -1837,8 +2003,9 @@ mod test {
             "```\n{}```\n",
             build_file_content
         );
+        // Nothing suggests this build script drives a C/C++ toolchain.
         assert!(
-            !build_file_content.contains("use_cc_toolchain ="),
+            build_file_content.contains("use_cc_toolchain = 0"),
             "```\n{}```\n",
             build_file_content
         );

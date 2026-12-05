@@ -618,6 +618,7 @@ def _render_defaults():
 _BUILD_WIDE_RENDER_SETTINGS = [
     "generate_cargo_toml_env_vars",
     "generate_rules_license_metadata",
+    "infer_build_script_cc_toolchain",
     "platforms_template",
 ]
 
@@ -1893,8 +1894,10 @@ _ANNOTATION_NORMAL_ATTRS = {
     "build_script_use_cc_toolchain": attr.string(
         doc = (
             "Whether or not to pull in the resolved `cc_toolchain` when running the build script. " +
-            "Supported values are `on`, `off`, and `auto`. Setting `auto` (the default) defers to the " +
-            "`@rules_rust//cargo/settings:use_cc_toolchain` build setting (defaults to enabled)."
+            "Supported values are `on`, `off`, and `auto`. With `auto` (the default) a build script only " +
+            "runs with it when it depends on a crate known to drive a C/C++ toolchain (`cc`, `cmake`, " +
+            "`pkg-config`, ...) or is given dependencies by label, see `infer_build_script_cc_toolchain` " +
+            "of `render_config`. Without it `CC`, `CXX` and `AR` point at binaries which fail."
         ),
         values = _OPT_BOOL_VALUES.keys(),
         default = "auto",
@@ -2240,6 +2243,19 @@ can be found below where the supported keys for each template can be found in th
                 "declares a license the module has a kind for, a `license` attribute with that kind and the " +
                 "license text. Each hub subpackage aliases them as `@<hub>//<crate>:package_metadata` and " +
                 "`@<hub>//<crate>:license`. Build-wide: honored only on the root module's " +
+                "`render_config(repositories = [\"*\"])`."
+            ),
+            default = True,
+        ),
+        "infer_build_script_cc_toolchain": attr.bool(
+            doc = (
+                "Whether a `cargo_build_script` only runs with the resolved `cc_toolchain` when it looks " +
+                "like it drives a C/C++ toolchain: it depends on a crate known to (`cc`, `cmake`, " +
+                "`pkg-config`, ...) or is given dependencies by label. Such a build script is rendered with " +
+                "`use_cc_toolchain = 1`, every other one with `use_cc_toolchain = 0`, and the " +
+                "`build_script_use_cc_toolchain` annotation overrides either. When disabled only the " +
+                "annotation sets the attribute, and the `@rules_rust//cargo/settings:use_cc_toolchain` " +
+                "build setting decides for the rest. Build-wide: honored only on the root module's " +
                 "`render_config(repositories = [\"*\"])`."
             ),
             default = True,

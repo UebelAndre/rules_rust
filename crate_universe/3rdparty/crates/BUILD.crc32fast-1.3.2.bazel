@@ -178,6 +178,7 @@ cargo_build_script(
         "noclippy",
         "norustfmt",
     ],
+    use_cc_toolchain = 0,
     version = "1.3.2",
     visibility = ["//visibility:private"],
 )

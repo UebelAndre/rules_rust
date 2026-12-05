@@ -117,7 +117,8 @@ def render_config(
         regen_command = None,
         vendor_mode = None,
         generate_rules_license_metadata = False,
-        incompatible_no_root_alias_targets = False):
+        incompatible_no_root_alias_targets = False,
+        infer_build_script_cc_toolchain = True):
     """Various settings used to configure rendered outputs
 
     The template parameters each support a select number of format keys. A description of each key
@@ -170,6 +171,13 @@ def render_config(
             the crate's `purl` and a `license` attribute). The rules load and the license kinds
             resolve through `@rules_rust`, so a module holding generated BUILD files needs no
             dependency of its own.
+        infer_build_script_cc_toolchain (bool, optional): Whether a `cargo_build_script` only runs with the
+            resolved `cc_toolchain` when it looks like it drives a C/C++ toolchain: it depends on a crate
+            known to (`cc`, `cmake`, `pkg-config`, ...) or is given dependencies by label. Such a build
+            script is rendered with `use_cc_toolchain = 1`, every other one with `use_cc_toolchain = 0`,
+            and the `build_script_use_cc_toolchain` annotation overrides either. When disabled only the
+            annotation sets the attribute, and the `@rules_rust//cargo/settings:use_cc_toolchain` build
+            setting decides for the rest.
         incompatible_no_root_alias_targets (bool, optional): Incompatibility flag. Suppresses the top-level
             `alias()` rules in the hub repository's root `BUILD.bazel` (e.g. `@crate_index//:clap`). Per-alias
             subpackages (e.g. `@crate_index//clap`) are always emitted, so flipping this flag on lets users
@@ -190,6 +198,7 @@ def render_config(
         generate_cargo_toml_env_vars = generate_cargo_toml_env_vars,
         package_env = package_env,
         generate_rules_license_metadata = generate_rules_license_metadata,
+        infer_build_script_cc_toolchain = infer_build_script_cc_toolchain,
         generate_target_compatible_with = generate_target_compatible_with,
         incompatible_no_root_alias_targets = incompatible_no_root_alias_targets,
         platforms_template = platforms_template,
