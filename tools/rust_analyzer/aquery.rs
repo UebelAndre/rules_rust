@@ -20,6 +20,10 @@ pub struct CrateSpec {
     pub crate_type: CrateType,
     pub is_test: bool,
     pub build: Option<CrateSpecBuild>,
+    /// The sysroot of the `rust_toolchain` compiling the crate. Crates of
+    /// several Rust releases are split into a project per sysroot.
+    #[serde(default)]
+    pub rust_release: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
@@ -135,6 +139,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: Some(CrateSpecBuild {
                     label: "//:mylib".to_owned(),
                     package_dir: "".to_owned(),
@@ -155,6 +160,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -172,6 +178,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -189,6 +196,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -211,6 +219,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: Some(CrateSpecBuild {
                         label: "//:mylib".to_owned(),
                         package_dir: "".to_owned(),
@@ -231,6 +240,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None
                 },
                 CrateSpec {
@@ -248,6 +258,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None
                 },
             ])
@@ -272,6 +283,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -289,6 +301,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -306,6 +319,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -323,6 +337,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -345,6 +360,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None
                 },
                 CrateSpec {
@@ -362,6 +378,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None
                 },
                 CrateSpec {
@@ -379,6 +396,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None
                 },
             ])
@@ -408,6 +426,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -425,6 +444,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -442,6 +462,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -459,6 +480,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -482,6 +504,7 @@ mod test {
                         target: "x86_64-unknown-linux-gnu".into(),
                         crate_type: CrateType::Rlib,
                         is_test: false,
+                        rust_release: None,
                         build: None,
                     },
                     CrateSpec {
@@ -499,6 +522,7 @@ mod test {
                         target: "x86_64-unknown-linux-gnu".into(),
                         crate_type: CrateType::Rlib,
                         is_test: false,
+                        rust_release: None,
                         build: None
                     },
                 ])
@@ -530,6 +554,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::ProcMacro,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -549,6 +574,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::ProcMacro,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -574,6 +600,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::ProcMacro,
                     is_test: false,
+                    rust_release: None,
                     build: None,
                 },])
             );
@@ -598,6 +625,7 @@ mod test {
                 target: "wasm32-unknown-unknown".into(),
                 crate_type: CrateType::ProcMacro,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -617,6 +645,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::ProcMacro,
                 is_test: false,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -640,6 +669,7 @@ mod test {
                 target: "wasm32-unknown-unknown".into(),
                 crate_type: CrateType::ProcMacro,
                 is_test: false,
+                rust_release: None,
                 build: None,
             }])
         );
@@ -663,6 +693,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -680,6 +711,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -702,6 +734,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: true,
+                    rust_release: None,
                     build: None,
                 }])
             );
@@ -726,6 +759,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -746,6 +780,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -771,6 +806,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: true,
+                    rust_release: None,
                     build: None,
                 }])
             );
@@ -798,6 +834,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
             CrateSpec {
@@ -818,6 +855,7 @@ mod test {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Bin,
                 is_test: true,
+                rust_release: None,
                 build: None,
             },
         ];
@@ -843,6 +881,7 @@ mod test {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: true,
+                    rust_release: None,
                     build: None,
                 }])
             );

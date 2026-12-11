@@ -32,6 +32,7 @@ load(
     "crate_target",
     "rust_analyzer_group_info",
     "rust_analyzer_info",
+    "rust_release",
 )
 load("//rust/private:rustc.bzl", "BuildInfo")
 load(
@@ -43,7 +44,14 @@ load(
 )
 load("//rust/private:utils.bzl", "dedent", "rlocationpath")
 
-def _output_groups(info, rust_generated_srcs):
+def _output_groups(ctx, info, rust_generated_srcs):
+    # The sysroot of the configuration the crate is compiled in. Only a
+    # crate of another Rust release than the host's has one of its own.
+    toolchains = _forwarded(ctx, "rust_analyzer_toolchain")
+    toolchain = ctx.toolchains[rust_common.rust_analyzer_toolchain_type]
+    if toolchain:
+        toolchains.append(depset([toolchain.sysroot_info], transitive = [toolchain.all_files]))
+
     # The crate spec can point rust-analyzer at the crate's own generated sources, or
     # at the bazel-out copies rules_rust makes of its other sources when it mixes the
     # two (see `transform_sources`), so build those too.
@@ -52,6 +60,7 @@ def _output_groups(info, rust_generated_srcs):
         rust_analyzer_proc_macro_dylib = info.proc_macro_dylibs,
         rust_analyzer_src = info.build_info_out_dirs,
         rust_generated_srcs = depset(own_generated_srcs, transitive = rust_generated_srcs),
+        rust_analyzer_toolchain = depset(transitive = toolchains),
     )
 
 def _forwarded(ctx, group):
@@ -77,7 +86,7 @@ def _rust_analyzer_aspect_impl(target, ctx):
     # only exposes the artifacts rust-analyzer loads as output groups, so
     # that a build of the targets of interest with the aspect produces them.
     if RustAnalyzerInfo in target:
-        return [_output_groups(target[RustAnalyzerInfo], rust_generated_srcs)]
+        return [_output_groups(ctx, target[RustAnalyzerInfo], rust_generated_srcs)]
 
     if RustAnalyzerGroupInfo in target:
         group = target[RustAnalyzerGroupInfo]
@@ -108,6 +117,7 @@ def _rust_analyzer_aspect_impl(target, ctx):
             rust_analyzer_proc_macro_dylib = depset(transitive = _forwarded(ctx, "rust_analyzer_proc_macro_dylib")),
             rust_analyzer_src = depset(transitive = _forwarded(ctx, "rust_analyzer_src")),
             rust_generated_srcs = depset(transitive = rust_generated_srcs),
+            rust_analyzer_toolchain = depset(transitive = _forwarded(ctx, "rust_analyzer_toolchain")),
         )]
 
     # The aspect is applied to every target a `//...` build reaches,
@@ -132,7 +142,7 @@ def _rust_analyzer_aspect_impl(target, ctx):
         proc_macro_dylib = find_proc_macro_dylib(toolchain, target),
         srcs = getattr(ctx.rule.files, "srcs", []),
     )
-    return [info, _output_groups(info, rust_generated_srcs)]
+    return [info, _output_groups(ctx, info, rust_generated_srcs)]
 
 def find_proc_macro_dylib(toolchain, target):
     """Find the proc_macro_dylib of target. Returns None if target crate is not type proc-macro.
@@ -171,6 +181,7 @@ rust_analyzer_aspect = aspect(
     # which forward `CrateInfo` without advertising it.
     toolchains = [
         config_common.toolchain_type(rust_common.toolchain_type, mandatory = False),
+        config_common.toolchain_type(rust_common.rust_analyzer_toolchain_type, mandatory = False),
     ],
     doc = dedent("""\
         Collects the artifacts rust-analyzer loads for the crates a target depends on.
@@ -258,6 +269,17 @@ def _rust_analyzer_toolchain_impl(ctx):
             ctx.attr.rust_src.label,
         ))
 
+    # The description the generator reads for the crates of a configuration
+    # other than the one discovery runs in, where a query cannot resolve
+    # this toolchain: `rust_analyzer_aspect` builds it with those crates.
+    sysroot_info = ctx.actions.declare_file(ctx.label.name + ".sysroot.json")
+    ctx.actions.write(sysroot_info, json.encode({
+        "rust_release": rust_release(rust_toolchain),
+        "sysroot": EXEC_ROOT_TEMPLATE + sysroot.path,
+        "sysroot_src": rust_src.template if rust_src else "",
+        "version": rust_toolchain.version,
+    }))
+
     make_variables = {
         "RUST_ANALYZER": rust_analyzer.path,
         "RUST_ANALYZER_RLOCATIONPATH": rlocationpath(rust_analyzer, ctx.workspace_name),
@@ -292,6 +314,7 @@ def _rust_analyzer_toolchain_impl(ctx):
         sysroot_src_path = rust_src.path if rust_src else None,
         rust_src = depset(ctx.files.rust_src),
         all_files = depset(transitive = files),
+        sysroot_info = sysroot_info,
         make_variables = make_variable_info,
         version = rust_toolchain.version,
         iso_date = rust_toolchain.iso_date,

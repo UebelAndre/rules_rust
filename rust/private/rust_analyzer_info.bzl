@@ -93,6 +93,17 @@ def collect_rust_analyzer_deps(attr):
             _accumulate_rust_analyzer_info(dep_infos, label_index, dep)
     return dep_infos, label_index
 
+def rust_release(toolchain):
+    """The Rust release of a `rust_toolchain`, as crates and sysroots name it.
+
+    Args:
+        toolchain (ToolchainInfo): A `rust_toolchain`.
+
+    Returns:
+        str: The channel, version and date of the release.
+    """
+    return "{}/{}/{}".format(toolchain.channel, toolchain.version, toolchain.iso_date or "")
+
 def crate_cfgs(attr):
     """The `cfg`s a rule's attributes set for rust-analyzer.
 
@@ -224,6 +235,10 @@ def _create_single_crate(ctx, attr, srcs, toolchain, crate_info, target, cfgs, d
     crate["deps"] = [dep_id for dep_id in dep_ids if dep_id != own_id]
     crate["aliases"] = aliases
     crate["cfg"] = cfgs
+
+    # The generator gives the crates of each Rust release a project of
+    # their own, with the sysroot of that release.
+    crate["rust_release"] = rust_release(toolchain)
     crate["target"] = (EXEC_ROOT_TEMPLATE + toolchain.target_json.path) if toolchain.target_json else toolchain.target_flag_value
     if proc_macro_dylib != None:
         crate["proc_macro_dylib_path"] = EXEC_ROOT_TEMPLATE + proc_macro_dylib.path

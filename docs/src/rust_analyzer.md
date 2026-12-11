@@ -220,6 +220,15 @@ bazel run @rules_rust//tools/rust_analyzer:gen_rust_project -- --config=wasm
 The `discover_bazel_rust_project` binary behind `setup` takes the same
 through `--bazel_arg=--config=wasm`.
 
+## Several Rust releases
+
+A workspace can compile some crates with another Rust release, a nightly
+behind a transition on `@rules_rust//rust/toolchain/channel` for instance.
+rust-analyzer knows one sysroot per project, so discovery reports a project
+per release: the crates of each are analyzed against the standard library of
+their release, and their proc macros are expanded by the proc-macro server of
+that sysroot. A crate built by two releases appears in both projects.
+
 ## Troubleshooting
 
 ### Symbols / deps look wrong

@@ -3,7 +3,12 @@ pub mod bep;
 mod rust_project;
 pub mod user_config;
 
-use std::{collections::BTreeMap, convert::TryFrom, fs, process::Command};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    convert::TryFrom,
+    fs,
+    process::Command,
+};
 
 use anyhow::{bail, Context};
 use camino::{Utf8Path, Utf8PathBuf};
@@ -384,6 +389,37 @@ pub fn generate_rust_project(
     rules_rust_name: &str,
     targets: &[String],
 ) -> anyhow::Result<RustProject> {
+    let mut projects = generate_rust_projects(
+        bazel,
+        output_base,
+        workspace,
+        execution_root,
+        bazel_startup_options,
+        bazel_args,
+        build_settings,
+        rules_rust_name,
+        targets,
+    )?;
+    Ok(projects.remove(0).1)
+}
+
+/// One project per Rust release compiling the crates of `targets`: a
+/// `rust-project.json` has a single sysroot, and with it a single standard
+/// library and proc-macro server. The first is the project of the
+/// configuration discovery runs in, named `""`; the others are named after
+/// their sysroot.
+#[allow(clippy::too_many_arguments)]
+pub fn generate_rust_projects(
+    bazel: &Utf8Path,
+    output_base: &Utf8Path,
+    workspace: &Utf8Path,
+    execution_root: &Utf8Path,
+    bazel_startup_options: &[String],
+    bazel_args: &[String],
+    build_settings: &[String],
+    rules_rust_name: &str,
+    targets: &[String],
+) -> anyhow::Result<Vec<(String, RustProject)>> {
     let configuring_args: Vec<String> = bazel_args.iter().chain(build_settings).cloned().collect();
     let labels = query_rust_targets(
         bazel,
@@ -449,7 +485,7 @@ pub fn generate_rust_project(
     // so the tools installed from a newer release keep working after a
     // switch to an older branch.
     let legacy = crate_specs.is_empty() && toolchain.is_none();
-    let (crate_specs, toolchain_info) = if legacy {
+    let (mut crate_specs, toolchain_info) = if legacy {
         legacy_discovery(
             bazel,
             output_base,
@@ -472,28 +508,33 @@ pub fn generate_rust_project(
     };
     log::info!("discovered {} crate entries", crate_specs.len());
 
-    let crate_specs = consolidate_crate_specs(crate_specs)?;
-
-    // The artifacts rust-analyzer loads, and the sysroot. Built in the
+    // The artifacts rust-analyzer loads, and the sysroots. Built in the
     // same server the query ran against, so the analysis is already done;
     // only the actions still missing run. The legacy build above has
     // already asked for them.
+    let mut sysroots = Vec::new();
     if !legacy {
-        let needs_artifacts = crate_specs.iter().any(|spec| {
-            spec.proc_macro_dylib_path.is_some()
-                || spec.env.contains_key("OUT_DIR")
-                || spec.root_module.starts_with(execution_root.as_str())
-        });
-        build_artifacts(
+        let rust_releases: BTreeSet<_> = crate_specs.iter().map(|s| &s.rust_release).collect();
+        let needs_artifacts = rust_releases.len() > 1
+            || crate_specs.iter().any(|spec| {
+                spec.proc_macro_dylib_path.is_some()
+                    || spec.env.contains_key("OUT_DIR")
+                    || spec.root_module.starts_with(execution_root.as_str())
+            });
+        sysroots = build_artifacts(
             bazel,
             output_base,
             workspace,
+            execution_root,
             bazel_startup_options,
             &configuring_args,
             rules_rust_name,
             if needs_artifacts { &labels } else { &[] },
         );
     }
+    let other_toolchains = split_by_sysroot(&mut crate_specs, &toolchain_info, sysroots);
+
+    let crate_specs = consolidate_crate_specs(crate_specs)?;
 
     let launcher_dir = std::env::var(LAUNCHER_DIR_ENV_VAR).unwrap_or_default();
 
@@ -515,14 +556,104 @@ pub fn generate_rust_project(
         );
     }
 
-    let project =
-        rust_project::assemble_rust_project(bazel, workspace, toolchain_info, &crate_specs)?;
-
     // Log warnings AND persist to disk — progress events scroll off
     // the status bar before anyone reads them.
     report_diagnostics(output_base, &crate_specs);
 
-    Ok(project)
+    // A crate marked for another sysroot goes to that project, with the
+    // crates it reaches; the rest is the project of this configuration.
+    let mut projects = Vec::new();
+    let mut host_specs = crate_specs.clone();
+    for toolchain in other_toolchains {
+        let marker = sysroot_marker(&toolchain.rust_release);
+        let by_id: BTreeMap<&str, &CrateSpec> = crate_specs
+            .iter()
+            .map(|s| (s.crate_id.as_str(), s))
+            .collect();
+        let mut pending: Vec<&CrateSpec> = crate_specs
+            .iter()
+            .filter(|spec| spec.crate_id.ends_with(&marker))
+            .collect();
+        let mut specs = BTreeSet::new();
+        while let Some(spec) = pending.pop() {
+            host_specs.remove(spec);
+            if specs.insert(spec.clone()) {
+                pending.extend(spec.deps.iter().filter_map(|dep| by_id.get(dep.as_str())));
+            }
+        }
+        let name = toolchain.rust_release.clone();
+        let project = rust_project::assemble_rust_project(bazel, workspace, toolchain, &specs)?;
+        projects.push((name, project));
+    }
+    let project =
+        rust_project::assemble_rust_project(bazel, workspace, toolchain_info, &host_specs)?;
+    projects.insert(0, (String::new(), project));
+
+    Ok(projects)
+}
+
+fn sysroot_marker(rust_release: &str) -> String {
+    format!("@{rust_release}")
+}
+
+/// Give the crates compiled by another Rust release than `host`'s ids of
+/// their own, so that they are not merged with the same crates of this
+/// one, and return the toolchains of those releases among `sysroots`.
+///
+/// A dependency is compiled by the release of its dependent unless it is
+/// described for that release only under its plain id.
+fn split_by_sysroot(
+    crate_specs: &mut [CrateSpec],
+    host: &ToolchainInfo,
+    sysroots: Vec<ToolchainInfo>,
+) -> Vec<ToolchainInfo> {
+    let Some(host_sysroot) = sysroots
+        .iter()
+        .find(|toolchain| toolchain.sysroot == host.sysroot)
+        .map(|toolchain| toolchain.rust_release.clone())
+    else {
+        return Vec::new();
+    };
+    let others: Vec<ToolchainInfo> = sysroots
+        .into_iter()
+        .filter(|toolchain| toolchain.rust_release != host_sysroot)
+        .collect();
+    let other_sysroot = |spec: &CrateSpec| {
+        spec.rust_release
+            .as_ref()
+            .filter(|sysroot| others.iter().any(|t| &t.rust_release == *sysroot))
+            .cloned()
+    };
+    let renamed: BTreeSet<String> = crate_specs
+        .iter()
+        .filter_map(|spec| {
+            Some(format!(
+                "{}{}",
+                spec.crate_id,
+                sysroot_marker(&other_sysroot(spec)?)
+            ))
+        })
+        .collect();
+    for spec in crate_specs.iter_mut() {
+        let Some(sysroot) = other_sysroot(spec) else {
+            continue;
+        };
+        let rename = |id: &str| {
+            let renamed_id = format!("{id}{}", sysroot_marker(&sysroot));
+            if renamed.contains(&renamed_id) {
+                renamed_id
+            } else {
+                id.to_owned()
+            }
+        };
+        spec.crate_id = rename(&spec.crate_id);
+        spec.deps = spec.deps.iter().map(|dep| rename(dep)).collect();
+        spec.aliases = std::mem::take(&mut spec.aliases)
+            .into_iter()
+            .map(|(dep, name)| (rename(&dep), name))
+            .collect();
+    }
+    others
 }
 
 /// The last discovery's warnings, kept in the analyzer output base so
@@ -825,23 +956,26 @@ fn build_artifacts(
     bazel: &Utf8Path,
     output_base: &Utf8Path,
     workspace: &Utf8Path,
+    execution_root: &Utf8Path,
     bazel_startup_options: &[String],
     bazel_args: &[String],
     rules_rust: &str,
     labels: &[String],
-) {
+) -> Vec<ToolchainInfo> {
     log::info!("running bazel build for the artifacts rust-analyzer loads...");
 
     let Ok(temp_dir) = Utf8PathBuf::try_from(std::env::temp_dir()) else {
         log::warn!("$TMPDIR was not valid UTF-8; skipping the artifact build");
-        return;
+        return Vec::new();
     };
     let pattern_file = temp_dir.join(format!("rules_rust_ra_targets_{}.txt", std::process::id()));
     if let Err(e) = write_target_pattern_file(&pattern_file, rules_rust, labels) {
         log::warn!("{e:#}; skipping the artifact build");
-        return;
+        return Vec::new();
     }
     let _cleanup = RemoveOnDrop(pattern_file.clone());
+    let bep_file = temp_dir.join(format!("rules_rust_ra_bep_{}.json", std::process::id()));
+    let _bep_cleanup = RemoveOnDrop(bep_file.clone());
 
     let mut command = bazel_command(bazel, Some(workspace), Some(output_base));
     command
@@ -861,6 +995,7 @@ fn build_artifacts(
             "--aspects={rules_rust}//rust:defs.bzl%rust_analyzer_aspect"
         ))
         .arg(format!("--output_groups={ARTIFACT_OUTPUT_GROUPS}"))
+        .arg(format!("--build_event_json_file={bep_file}"))
         .arg(format!("--target_pattern_file={pattern_file}"));
     match run_bazel(command) {
         Ok(run) if run.success => log::info!("bazel build finished"),
@@ -874,6 +1009,17 @@ fn build_artifacts(
         }
         Err(e) => log::warn!("could not run the artifact build: {e:#}"),
     }
+
+    // Every `rust_analyzer_toolchain` built describes its sysroot in a file.
+    bep::parse_output_group_paths(&bep_file, "rust_analyzer_toolchain", execution_root)
+        .unwrap_or_default()
+        .iter()
+        .filter(|path| path.as_str().ends_with(".sysroot.json"))
+        .filter_map(|path| {
+            let content = fs::read_to_string(path).ok()?;
+            deserialize_with_substitution(&content, output_base, workspace, execution_root).ok()
+        })
+        .collect()
 }
 
 /// The output group of the crate description files `rust_analyzer_aspect`
@@ -1077,6 +1223,10 @@ pub struct ToolchainInfo {
     /// toolchain does not state it.
     #[serde(default)]
     pub target: String,
+    /// The sysroot of the `rust_toolchain` this one was derived from, as
+    /// the crates name it. Empty in the description the query prints.
+    #[serde(default)]
+    pub rust_release: String,
     /// Declared rust-analyzer version (e.g. `"1.96.0"`). Empty when the
     /// toolchain rule didn't set it (user-supplied
     /// `rust_analyzer_toolchain` that omits the attribute). Consumers

@@ -686,6 +686,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([CrateSpec {
@@ -703,6 +704,7 @@ mod tests {
                 target: "x86_64-unknown-linux-gnu".into(),
                 crate_type: CrateType::Rlib,
                 is_test: false,
+                rust_release: None,
                 build: None,
             }]),
         )
@@ -725,6 +727,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([
@@ -743,6 +746,7 @@ mod tests {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None,
                 },
                 CrateSpec {
@@ -760,6 +764,7 @@ mod tests {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None,
                 },
                 CrateSpec {
@@ -777,6 +782,7 @@ mod tests {
                     target: "x86_64-unknown-linux-gnu".into(),
                     crate_type: CrateType::Rlib,
                     is_test: false,
+                    rust_release: None,
                     build: None,
                 },
             ]),
@@ -813,6 +819,7 @@ mod tests {
             target: "x86_64-unknown-linux-gnu".into(),
             crate_type: CrateType::Rlib,
             is_test: false,
+            rust_release: None,
             build: None,
         }
     }
@@ -829,6 +836,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([spec("ID-a", &["ID-b"]), spec("ID-b", &["ID-a"])]),
@@ -863,6 +871,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([spec("ID-a", &["ID-nonexistent"])]),
@@ -887,6 +896,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([spec("ID-a", &[])]),
@@ -917,6 +927,7 @@ mod tests {
                 sysroot: "sysroot".to_owned().into(),
                 sysroot_src: "sysroot_src".to_owned().into(),
                 target: String::new(),
+                rust_release: String::new(),
                 version: String::new(),
             },
             &BTreeSet::from([crate_spec]),

@@ -15,7 +15,7 @@ use clap::Parser;
 use env_logger::{fmt::Formatter, Target, WriteStyle};
 use gen_rust_project_lib::{
     analyzer_build_settings, analyzer_server, apply_root_target_query, find_workspace,
-    generate_rust_project, install_dir, user_config, DiscoverProject, RustAnalyzerArg,
+    generate_rust_projects, install_dir, user_config, DiscoverProject, RustAnalyzerArg,
     BUILD_FILE_NAMES, LAUNCHER_DIR_ENV_VAR, WORKSPACE_ROOT_FILE_NAMES,
 };
 use log::{LevelFilter, Record};
@@ -93,7 +93,7 @@ fn session_buildfiles(
     Ok((file, buildfiles))
 }
 
-fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
+fn project_discovery() -> anyhow::Result<Vec<DiscoverProject<'static>>> {
     let ConfigParser {
         workspace,
         bazel,
@@ -185,7 +185,7 @@ fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
         .map(|targets| apply_root_target_query(targets, user.root_target_query.as_deref()))
         .collect();
 
-    let project = generate_rust_project(
+    let projects = generate_rust_projects(
         &bazel,
         &server.output_base,
         &workspace,
@@ -197,7 +197,25 @@ fn project_discovery() -> anyhow::Result<DiscoverProject<'static>> {
         &targets,
     )?;
 
-    Ok(DiscoverProject::Finished { buildfile, project })
+    // rust-analyzer keeps a project per build file it is told about. The
+    // crates of another Rust release are a project of their own, under the
+    // name of the workspace's build file followed by their sysroot.
+    Ok(projects
+        .into_iter()
+        .map(|(sysroot, project)| {
+            let buildfile = match sysroot.as_str() {
+                "" => buildfile.clone(),
+                sysroot => {
+                    let name: String = sysroot
+                        .chars()
+                        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                        .collect();
+                    Utf8PathBuf::from(format!("{buildfile}.{name}"))
+                }
+            };
+            DiscoverProject::Finished { buildfile, project }
+        })
+        .collect())
 }
 
 #[allow(clippy::writeln_empty_string)]
@@ -241,15 +259,17 @@ fn main() -> anyhow::Result<()> {
         .target(Target::Stdout)
         .init();
 
-    let discovery = match project_discovery() {
-        Ok(discovery) => discovery,
-        Err(error) => DiscoverProject::Error {
+    let discoveries = match project_discovery() {
+        Ok(discoveries) => discoveries,
+        Err(error) => vec![DiscoverProject::Error {
             error: error.to_string(),
             source: error.source().as_ref().map(ToString::to_string),
-        },
+        }],
     };
 
-    write_discovery(io::stdout(), discovery)?;
+    for discovery in discoveries {
+        write_discovery(io::stdout(), discovery)?;
+    }
     Ok(())
 }
 
