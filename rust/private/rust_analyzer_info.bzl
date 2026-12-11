@@ -200,6 +200,12 @@ def _create_single_crate(ctx, attr, srcs, toolchain, crate_info, target, cfgs, d
     ]))
     crate["env"].update({k: ctx.expand_location(v, expand_targets) for k, v in crate_info.rustc_env.items()})
 
+    # rustc is given the package in the execution root. rust-analyzer reads
+    # the workspace, so `include_str!(concat!(env!("CARGO_MANIFEST_DIR"), ..))`
+    # only resolves there.
+    if not is_external:
+        crate["env"]["CARGO_MANIFEST_DIR"] = (WORKSPACE_TEMPLATE + ctx.label.package).rstrip("/")
+
     # Omit when a crate appears to depend on itself (e.g. foo_test crates).
     # It can happen a single source file is present in multiple crates - there can
     # be a `rust_library` with a `lib.rs` file, and a `rust_test` for the `test`
