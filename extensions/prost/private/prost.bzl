@@ -13,9 +13,6 @@ load("@rules_rust//rust/private:providers.bzl", "RustAnalyzerGroupInfo", "RustAn
 load("@rules_rust//rust/private:rust.bzl", "RUSTC_ATTRS")
 
 # buildifier: disable=bzl-visibility
-load("@rules_rust//rust/private:rust_analyzer_info.bzl", "write_rust_analyzer_spec_file")
-
-# buildifier: disable=bzl-visibility
 load("@rules_rust//rust/private:rustc.bzl", "rustc_compile_action")
 
 # buildifier: disable=bzl-visibility
@@ -146,6 +143,13 @@ def _get_cc_info(providers):
             return provider
     fail("Couldn't find a CcInfo in the list of providers")
 
+def _get_rust_analyzer_info(providers):
+    """Finds the RustAnalyzerInfo provider in the list of providers."""
+    for provider in providers:
+        if hasattr(provider, "crate_id"):
+            return provider
+    fail("Couldn't find a RustAnalyzerInfo in the list of providers")
+
 def _compile_rust(
         *,
         ctx,
@@ -153,7 +157,8 @@ def _compile_rust(
         crate_name,
         src,
         deps,
-        edition):
+        edition,
+        rust_analyzer_deps):
     """Compiles a Rust source file.
 
     Args:
@@ -163,9 +168,10 @@ def _compile_rust(
       src (File): The crate root source file to be compiled.
       deps (List of DepVariantInfo): A list of dependencies needed.
       edition (str): The Rust edition to use.
+      rust_analyzer_deps (List of RustAnalyzerInfo): The crate's dependencies as rust-analyzer sees them.
 
     Returns:
-      A DepVariantInfo provider.
+      A DepVariantInfo provider and the RustAnalyzerInfo provider of the crate.
     """
     toolchain = ctx.toolchains["@rules_rust//rust:toolchain_type"]
     output_hash = repr(hash(src.path + ".prost"))
@@ -224,6 +230,7 @@ def _compile_rust(
             owner = ctx.label,
         ),
         output_hash = output_hash,
+        rust_analyzer_deps = rust_analyzer_deps,
     )
 
     crate_info = _get_crate_info(providers)
@@ -235,7 +242,7 @@ def _compile_rust(
         dep_info = dep_info,
         cc_info = cc_info,
         build_info = None,
-    )
+    ), _get_rust_analyzer_info(providers)
 
 def _rust_prost_aspect_impl(target, ctx):
     if ProstProtoInfo in target:
@@ -314,33 +321,18 @@ def _rust_prost_aspect_impl(target, ctx):
         rustfmt_toolchain = rustfmt_toolchain,
     )
 
-    dep_variant_info = _compile_rust(
+    # The generated crate's description for rust-analyzer names the
+    # runtime crates and the proto dependencies' crates, which are not in
+    # the `proto_library`'s attributes.
+    dep_variant_info, rust_analyzer_info = _compile_rust(
         ctx = ctx,
         attr = ctx.rule.attr,
         crate_name = crate_name,
         src = lib_rs,
         deps = rust_deps,
         edition = RUST_EDITION,
+        rust_analyzer_deps = rust_analyzer_deps,
     )
-
-    # Always add `test` & `debug_assertions`. See rust-analyzer source code:
-    # https://github.com/rust-analyzer/rust-analyzer/blob/2021-11-15/crates/project_model/src/workspace.rs#L529-L531
-    cfgs = ["test", "debug_assertions"]
-
-    build_info_out_dirs = [dep_variant_info.build_info.out_dir] if dep_variant_info.build_info != None and dep_variant_info.build_info.out_dir != None else None
-
-    rust_analyzer_info = write_rust_analyzer_spec_file(ctx, ctx.rule.attr, ctx.label, RustAnalyzerInfo(
-        aliases = {},
-        crate = dep_variant_info.crate_info,
-        cfgs = cfgs,
-        env = dep_variant_info.crate_info.rustc_env,
-        deps = rust_analyzer_deps,
-        crate_specs = depset(transitive = [dep.crate_specs for dep in rust_analyzer_deps]),
-        proc_macro_dylibs = depset(transitive = [dep.proc_macro_dylibs for dep in rust_analyzer_deps]),
-        build_info_out_dirs = depset(direct = build_info_out_dirs, transitive = [dep.build_info_out_dirs for dep in rust_analyzer_deps]),
-        proc_macro_dylib = None,
-        build_info = dep_variant_info.build_info,
-    ))
 
     # Avoid running clippy or rustfmt on these targets the outputs
     # are all generated sources with no guarantee to be compliant.
