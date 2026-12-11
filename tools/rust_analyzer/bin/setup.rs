@@ -10,8 +10,7 @@
 //!     (`discover_bazel_rust_project.exe`, `flycheck.exe`) — toolchain
 //!     JSON they consume is baked at compile time via
 //!     `gen_rust_project_lib`'s `rustc_env_files` wiring.
-//!   * **Launcher shims** (`rust_analyzer.exe`,
-//!     `rust_analyzer_proc_macro_srv.exe`, `rustfmt.exe`) — three
+//!   * **Launcher shims** (`rust_analyzer.exe`, `rustfmt.exe`) — two
 //!     byte-identical copies of `bin/launcher.rs` that look up the
 //!     real toolchain path in sibling `launcher_paths.json` and exec.
 //!   * **`launcher_paths.json`** — written from the runfiles-resolved
@@ -82,8 +81,15 @@ const FLYCHECK_BINARY_RLOCATION: &str = "rules_rust/tools/rust_analyzer/flycheck
 
 /// Install filename (`<name>.exe`) + `launcher_paths.json` key for
 /// each launcher. Keep in sync with [`toolchain_target_for`].
-const LAUNCHER_LOGICAL_NAMES: &[&str] =
-    &["rust_analyzer", "rust_analyzer_proc_macro_srv", "rustfmt"];
+const LAUNCHER_LOGICAL_NAMES: &[&str] = &["rust_analyzer", "rustfmt"];
+
+/// The shim earlier releases installed for the proc-macro server.
+/// rust-analyzer finds the server in the sysroot of each project
+/// (`libexec/rust-analyzer-proc-macro-srv`), where it always matches the
+/// `rustc` which built the proc macros; a path recorded at setup time
+/// goes stale when the Rust release changes and cannot serve crates of
+/// several releases.
+const STALE_PROC_MACRO_SRV_LAUNCHER: &str = "rust_analyzer_proc_macro_srv.exe";
 
 const LAUNCHER_PATHS_JSON: &str = "launcher_paths.json";
 
@@ -101,11 +107,6 @@ fn launcher_filename(logical: &str) -> String {
     about = "Bootstrap an editor at the Bazel rust-analyzer toolchain."
 )]
 struct Cli {
-    /// Skip the proc-macro server key. Useful when the editor's bundled
-    /// rust-analyzer already matches the Bazel rustc version.
-    #[arg(long, global = true)]
-    skip_proc_macro_server: bool,
-
     /// Skip the rustfmt override key. Useful when the workspace
     /// deliberately wants the host's rustfmt instead of the Bazel one.
     #[arg(long, global = true)]
@@ -279,7 +280,6 @@ fn apply_user_config_edits(
 fn main() -> Result<()> {
     env_logger::init();
     let Cli {
-        skip_proc_macro_server,
         skip_rustfmt,
         per_package_workspaces,
         no_per_package_workspaces,
@@ -320,10 +320,6 @@ fn main() -> Result<()> {
     let runfiles = Runfiles::current().context("creating Runfiles for setup")?;
     let toolchain = ToolchainBinaries {
         rust_analyzer: lookup_canonical(runfiles, env!("RUST_ANALYZER_RLOCATIONPATH"))?,
-        proc_macro_srv: lookup_canonical(
-            runfiles,
-            env!("RUST_ANALYZER_PROC_MACRO_SRV_RLOCATIONPATH"),
-        )?,
         rustfmt: lookup_canonical(runfiles, env!("RUSTFMT_RLOCATIONPATH"))?,
     };
 
@@ -353,7 +349,6 @@ fn main() -> Result<()> {
 
     let ctx = SetupCtx {
         launcher_dir,
-        skip_proc_macro_server,
         skip_rustfmt,
         toolchain,
     };
@@ -373,9 +368,8 @@ struct SetupCtx {
     /// self-locates its state in `<launcher_dir>`; flycheck
     /// derives its `--output_base` from the sidecar written here.
     launcher_dir: Utf8PathBuf,
-    skip_proc_macro_server: bool,
     skip_rustfmt: bool,
-    /// Canonical absolute paths of the three toolchain binaries,
+    /// Canonical absolute paths of the two toolchain binaries,
     /// written into `launcher_paths.json` for the launcher shims to
     /// read at LSP startup. See [`ToolchainBinaries`] for how they're
     /// resolved.
@@ -388,7 +382,6 @@ struct SetupCtx {
 /// `output_base/external/...` (only wiped by `--expunge`).
 struct ToolchainBinaries {
     rust_analyzer: Utf8PathBuf,
-    proc_macro_srv: Utf8PathBuf,
     rustfmt: Utf8PathBuf,
 }
 
@@ -752,6 +745,7 @@ fn install_toolchain_launchers(
         let dest = dir.join(launcher_filename(logical));
         install_binary(&launcher_src, &dest)?;
     }
+    let _ = fs::remove_file(dir.join(STALE_PROC_MACRO_SRV_LAUNCHER));
     write_launcher_paths_json(&dir.join(LAUNCHER_PATHS_JSON), toolchain, repair)
 }
 
@@ -787,7 +781,6 @@ fn write_launcher_paths_json(
 fn toolchain_target_for<'a>(logical: &str, toolchain: &'a ToolchainBinaries) -> &'a Utf8PathBuf {
     match logical {
         "rust_analyzer" => &toolchain.rust_analyzer,
-        "rust_analyzer_proc_macro_srv" => &toolchain.proc_macro_srv,
         "rustfmt" => &toolchain.rustfmt,
         other => panic!("unknown launcher logical name `{other}` — keep LAUNCHER_LOGICAL_NAMES and ToolchainBinaries in sync"),
     }
@@ -848,6 +841,9 @@ fn launcher_dir_for(workspace: &Utf8Path, ide: &IdeCmd) -> Utf8PathBuf {
 enum ManagedValue {
     /// Overwrite the whole key.
     Replace(Value),
+    /// Drop a key an earlier release managed, when it still holds a
+    /// string ending in this suffix. A value of the user's own stays.
+    RemoveStale(&'static str),
     /// Dict-merge: add the listed sub-entries. Existing keys under
     /// the same glob are preserved (including explicit `false`) so
     /// users can opt out of individual excludes.
@@ -863,7 +859,6 @@ fn workspace_relative(filename: &str) -> String {
 
 fn vscode_managed_keys(ctx: &SetupCtx) -> Vec<(String, ManagedValue)> {
     let ra_path = workspace_relative("rust_analyzer.exe");
-    let pms_path = workspace_relative("rust_analyzer_proc_macro_srv.exe");
     let rustfmt_path = workspace_relative("rustfmt.exe");
     let discover_path = workspace_relative(DISCOVER_BINARY_FILENAME);
     let flycheck_path = workspace_relative(FLYCHECK_BINARY_FILENAME);
@@ -893,12 +888,10 @@ fn vscode_managed_keys(ctx: &SetupCtx) -> Vec<(String, ManagedValue)> {
             ManagedValue::Replace(Value::String(ra_path)),
         ),
     ];
-    if !ctx.skip_proc_macro_server {
-        out.push((
-            PROC_MACRO_SRV_KEY.to_string(),
-            ManagedValue::Replace(Value::String(pms_path)),
-        ));
-    }
+    out.push((
+        PROC_MACRO_SRV_KEY.to_string(),
+        ManagedValue::RemoveStale(STALE_PROC_MACRO_SRV_LAUNCHER),
+    ));
     if !ctx.skip_rustfmt {
         out.push((
             RUSTFMT_OVERRIDE_KEY.to_string(),
@@ -989,7 +982,7 @@ fn replace_managed_file(
 ) -> Result<String> {
     let props: Vec<(String, CstInputValue)> = managed
         .iter()
-        .map(|(k, v)| (k.clone(), realize_managed_cst(v)))
+        .filter_map(|(k, v)| Some((k.clone(), realize_managed_cst(v)?)))
         .collect();
     // Without a settings_key we're wholesale-replacing the document;
     // no need to parse (and no need to inherit corruption from the
@@ -1018,6 +1011,7 @@ fn replace_managed_file(
 /// Mutate `target` per the [`ManagedValue`] strategy:
 ///
 /// * `Replace` — overwrite (creates the property if missing).
+/// * `RemoveStale` — drop the property if it holds what setup once wrote.
 /// * `InsertEntries` — dict-merge: add sub-entries that aren't
 ///   already present. If the existing value isn't an object, it's
 ///   overwritten (VSCode wouldn't accept a non-object here anyway).
@@ -1029,6 +1023,18 @@ fn apply_managed_cst(target: &CstObject, key: &str, value: &ManagedValue) {
                 Some(prop) => prop.set_value(cst_v),
                 None => {
                     target.append(key, cst_v);
+                }
+            }
+        }
+        ManagedValue::RemoveStale(suffix) => {
+            if let Some(prop) = target.get(key) {
+                let stale = prop
+                    .value()
+                    .and_then(|value| value.as_string_lit())
+                    .and_then(|lit| lit.decoded_value().ok())
+                    .is_some_and(|value| value.ends_with(suffix));
+                if stale {
+                    prop.remove();
                 }
             }
         }
@@ -1046,15 +1052,16 @@ fn apply_managed_cst(target: &CstObject, key: &str, value: &ManagedValue) {
 /// Materialize a managed value as a fresh CST input — used by the
 /// `--replace` path where there's no pre-existing structure to
 /// preserve.
-fn realize_managed_cst(value: &ManagedValue) -> CstInputValue {
+fn realize_managed_cst(value: &ManagedValue) -> Option<CstInputValue> {
     match value {
-        ManagedValue::Replace(v) => to_cst_input(v),
-        ManagedValue::InsertEntries(entries) => CstInputValue::Object(
+        ManagedValue::Replace(v) => Some(to_cst_input(v)),
+        ManagedValue::RemoveStale(_) => None,
+        ManagedValue::InsertEntries(entries) => Some(CstInputValue::Object(
             entries
                 .iter()
                 .map(|(k, v)| (k.clone(), to_cst_input(v)))
                 .collect(),
-        ),
+        )),
     }
 }
 
@@ -1088,10 +1095,9 @@ fn write_text(path: &Path, text: &str) -> Result<()> {
 // ---------------------------------------------------------------------------
 // Snippet generators for non-VSCode IDEs
 //
-// Each format has one main template constant and two optional sub-block
-// constants (proc-macro / rustfmt). The generator resolves each sub-block
-// to a string (substituted-or-empty) and then does a final pass on the
-// main template. Reads top-to-bottom in the format it's emitting —
+// Each format has one main template constant and one optional sub-block
+// constant (rustfmt). The generator resolves the sub-block to a string
+// (substituted-or-empty) and then does a final pass on the main template. Reads top-to-bottom in the format it's emitting —
 // `cargo expand` or `cat`-friendly during review.
 //
 // Placeholders are `__SHOUTING_SNAKE__` everywhere. The substitution is a
@@ -1102,10 +1108,8 @@ fn write_text(path: &Path, text: &str) -> Result<()> {
 // Universal placeholders used across all snippet templates.
 const TPL_RA_LAUNCHER: &str = "__RA_LAUNCHER__";
 const TPL_DISCOVER_LAUNCHER: &str = "__DISCOVER_LAUNCHER__";
-const TPL_PMS_LAUNCHER: &str = "__PMS_LAUNCHER__";
 const TPL_RUSTFMT_LAUNCHER: &str = "__RUSTFMT_LAUNCHER__";
-// Optional-block slots in the main templates.
-const TPL_OPT_PROC_MACRO: &str = "__OPT_PROC_MACRO__";
+// Optional-block slot in the main templates.
 const TPL_OPT_RUSTFMT: &str = "__OPT_RUSTFMT__";
 // The `, "{arg}"` after `__DISCOVER_LAUNCHER__` in each template is
 // literal, not a placeholder. Per-package-workspaces is per-user
@@ -1127,15 +1131,10 @@ const NEOVIM_LUA_TEMPLATE: &str = r#"require("lspconfig").rust_analyzer.setup({
           filesToWatch = { "BUILD", "BUILD.bazel", "MODULE.bazel", "WORKSPACE", "WORKSPACE.bazel" },
         },
       },
-__OPT_PROC_MACRO____OPT_RUSTFMT__      lens = { enable = true },
+__OPT_RUSTFMT__      lens = { enable = true },
     },
   },
 })
-"#;
-
-const NEOVIM_LUA_PROC_MACRO: &str = r#"      procMacro = {
-        server = "__PMS_LAUNCHER__",
-      },
 "#;
 
 const NEOVIM_LUA_RUSTFMT: &str = r#"      rustfmt = {
@@ -1152,14 +1151,9 @@ command = "__RA_LAUNCHER__"
 command = ["__DISCOVER_LAUNCHER__", "{arg}"]
 progressLabel = "rules_rust"
 filesToWatch = ["BUILD", "BUILD.bazel", "MODULE.bazel", "WORKSPACE", "WORKSPACE.bazel"]
-__OPT_PROC_MACRO____OPT_RUSTFMT__
+__OPT_RUSTFMT__
 [language-server.rust-analyzer.config.lens]
 enable = true
-"#;
-
-const HELIX_TOML_PROC_MACRO: &str = r#"
-[language-server.rust-analyzer.config.procMacro]
-server = "__PMS_LAUNCHER__"
 "#;
 
 const HELIX_TOML_RUSTFMT: &str = r#"
@@ -1169,7 +1163,7 @@ overrideCommand = ["__RUSTFMT_LAUNCHER__"]
 
 // -- Editor-agnostic JSON (coc.nvim, vim-lsp, ALE, ...) --
 //
-// JSON's trailing-comma intolerance is the awkward part: each optional
+// JSON's trailing-comma intolerance is the awkward part: the optional
 // block ends with `,\n  ` so it slots between an existing comma-terminated
 // line and the next un-comma'd key. The final unconditional key
 // (`lens.enable`) has no trailing comma so the object closes cleanly
@@ -1182,12 +1176,9 @@ const SETTINGS_JSON_TEMPLATE: &str = r#"{
     "progressLabel": "rules_rust",
     "filesToWatch": ["BUILD", "BUILD.bazel", "MODULE.bazel", "WORKSPACE", "WORKSPACE.bazel"]
   },
-  __OPT_PROC_MACRO____OPT_RUSTFMT__"rust-analyzer.lens.enable": true
+  __OPT_RUSTFMT__"rust-analyzer.lens.enable": true
 }
 "#;
-
-const SETTINGS_JSON_PROC_MACRO: &str = r#""rust-analyzer.procMacro.server": "__PMS_LAUNCHER__",
-  "#;
 
 const SETTINGS_JSON_RUSTFMT: &str = r#""rust-analyzer.rustfmt.overrideCommand": ["__RUSTFMT_LAUNCHER__"],
   "#;
@@ -1224,7 +1215,6 @@ fn opt_block(enabled: bool, block: &str, substitute: impl FnOnce(&str) -> String
 /// strings instead of re-running `to_forward_slashes` each time.
 struct SnippetPaths {
     ra: String,
-    pms: String,
     rustfmt: String,
     discover: String,
 }
@@ -1233,34 +1223,28 @@ impl SnippetPaths {
     fn for_ctx(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> Self {
         Self {
             ra: to_forward_slashes(ctx.toolchain.rust_analyzer.as_str()),
-            pms: to_forward_slashes(ctx.toolchain.proc_macro_srv.as_str()),
             rustfmt: to_forward_slashes(ctx.toolchain.rustfmt.as_str()),
             discover: to_forward_slashes(launcher_dir.join(DISCOVER_BINARY_FILENAME).as_str()),
         }
     }
 }
 
-/// Render a snippet `main_template` plus two optional sub-templates
-/// (proc-macro, rustfmt) under their `TPL_OPT_*` placeholders. Shared
+/// Render a snippet `main_template` plus the optional rustfmt
+/// sub-template under its `TPL_OPT_*` placeholder. Shared
 /// by the three per-editor generators — they differ only in their
 /// template constants.
 fn render_snippet(
     ctx: &SetupCtx,
     paths: &SnippetPaths,
     main_template: &str,
-    proc_macro_template: &str,
     rustfmt_template: &str,
 ) -> String {
-    let proc_macro = opt_block(!ctx.skip_proc_macro_server, proc_macro_template, |t| {
-        t.replace(TPL_PMS_LAUNCHER, &paths.pms)
-    });
     let rustfmt = opt_block(!ctx.skip_rustfmt, rustfmt_template, |t| {
         t.replace(TPL_RUSTFMT_LAUNCHER, &paths.rustfmt)
     });
     main_template
         .replace(TPL_RA_LAUNCHER, &paths.ra)
         .replace(TPL_DISCOVER_LAUNCHER, &paths.discover)
-        .replace(TPL_OPT_PROC_MACRO, &proc_macro)
         .replace(TPL_OPT_RUSTFMT, &rustfmt)
 }
 
@@ -1269,13 +1253,7 @@ fn render_snippet(
 /// time — re-run `setup neovim` if the workspace moves.
 fn generate_neovim_lua(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> String {
     let paths = SnippetPaths::for_ctx(ctx, launcher_dir);
-    render_snippet(
-        ctx,
-        &paths,
-        NEOVIM_LUA_TEMPLATE,
-        NEOVIM_LUA_PROC_MACRO,
-        NEOVIM_LUA_RUSTFMT,
-    )
+    render_snippet(ctx, &paths, NEOVIM_LUA_TEMPLATE, NEOVIM_LUA_RUSTFMT)
 }
 
 /// Helix `languages.toml` snippet. Pasted under
@@ -1283,13 +1261,7 @@ fn generate_neovim_lua(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> String {
 /// parser doesn't expand env or workspace vars).
 fn generate_helix_toml(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> String {
     let paths = SnippetPaths::for_ctx(ctx, launcher_dir);
-    render_snippet(
-        ctx,
-        &paths,
-        HELIX_TOML_TEMPLATE,
-        HELIX_TOML_PROC_MACRO,
-        HELIX_TOML_RUSTFMT,
-    )
+    render_snippet(ctx, &paths, HELIX_TOML_TEMPLATE, HELIX_TOML_RUSTFMT)
 }
 
 /// Editor-agnostic JSON snippet using the standard `rust-analyzer.*`
@@ -1298,13 +1270,7 @@ fn generate_helix_toml(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> String {
 /// as JSON.
 fn generate_settings_json(ctx: &SetupCtx, launcher_dir: &Utf8Path) -> String {
     let paths = SnippetPaths::for_ctx(ctx, launcher_dir);
-    render_snippet(
-        ctx,
-        &paths,
-        SETTINGS_JSON_TEMPLATE,
-        SETTINGS_JSON_PROC_MACRO,
-        SETTINGS_JSON_RUSTFMT,
-    )
+    render_snippet(ctx, &paths, SETTINGS_JSON_TEMPLATE, SETTINGS_JSON_RUSTFMT)
 }
 
 // ---------------------------------------------------------------------------
@@ -1319,7 +1285,6 @@ mod tests {
     fn dummy_toolchain() -> ToolchainBinaries {
         ToolchainBinaries {
             rust_analyzer: Utf8PathBuf::from("/obase/external/ra/rust-analyzer"),
-            proc_macro_srv: Utf8PathBuf::from("/obase/external/ra/proc-macro-srv"),
             rustfmt: Utf8PathBuf::from("/obase/external/rfmt/rustfmt"),
         }
     }
@@ -1335,7 +1300,6 @@ mod tests {
             .join(LAUNCHER_SUBDIR);
         let ctx = SetupCtx {
             launcher_dir: launcher_dir.clone(),
-            skip_proc_macro_server: false,
             skip_rustfmt: false,
             toolchain: dummy_toolchain(),
         };
@@ -1352,7 +1316,7 @@ mod tests {
             .unwrap_or_else(|| panic!("missing managed key {key}"));
         match &entry.1 {
             ManagedValue::Replace(v) => v,
-            ManagedValue::InsertEntries(_) => {
+            ManagedValue::RemoveStale(_) | ManagedValue::InsertEntries(_) => {
                 panic!("expected Replace strategy for {key}")
             }
         }
@@ -1404,23 +1368,39 @@ mod tests {
         let obj = parsed.as_object().unwrap();
         assert!(obj.contains_key(DISCOVER_CONFIG_KEY));
         assert!(obj.contains_key(SERVER_PATH_KEY));
-        assert!(obj.contains_key(PROC_MACRO_SRV_KEY));
+        assert!(!obj.contains_key(PROC_MACRO_SRV_KEY));
         assert!(obj.contains_key(RUSTFMT_OVERRIDE_KEY));
         assert!(obj.contains_key(FILES_WATCHER_EXCLUDE_KEY));
         assert!(obj.contains_key(SEARCH_EXCLUDE_KEY));
     }
 
+    /// A settings file written by an earlier release names the proc-macro
+    /// server shim. The key goes, so that rust-analyzer takes the server of
+    /// each project's sysroot; a server the user chose themselves stays.
     #[test]
-    fn skip_proc_macro_server_drops_one_key() {
-        let (mut ctx, _launcher_dir) = dummy_ctx();
-        let with_srv = vscode_managed_keys(&ctx);
-        ctx.skip_proc_macro_server = true;
-        let without_srv = vscode_managed_keys(&ctx);
-        // 5 rust-analyzer keys (discover, server, proc-macro, rustfmt,
-        // check.overrideCommand) + 2 exclude maps = 7 total.
-        assert_eq!(with_srv.len(), 7);
-        assert_eq!(without_srv.len(), 6);
-        assert!(!without_srv.iter().any(|(k, _)| k == PROC_MACRO_SRV_KEY));
+    fn merge_removes_the_proc_macro_server_shim_only() {
+        let (ctx, _launcher_dir) = dummy_ctx();
+        let tmp = std::env::temp_dir().join(format!("setup_test_pms_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        let path = Utf8PathBuf::try_from(tmp.join("settings.json")).unwrap();
+        for (value, kept) in [
+            (
+                "${workspaceFolder}/.vscode/.rules_rust_analyzer/rust_analyzer_proc_macro_srv.exe",
+                false,
+            ),
+            ("/opt/tools/rust-analyzer-proc-macro-srv", true),
+        ] {
+            let content = format!("{{\n  // mine\n  \"{PROC_MACRO_SRV_KEY}\": \"{value}\",\n  \"editor.tabSize\": 2\n}}\n");
+            std::fs::write(&path, content).unwrap();
+            let merged = merge_file(&path, &vscode_managed_keys(&ctx), None).unwrap();
+            let parsed = parse_merged(&merged);
+            let obj = parsed.as_object().unwrap();
+            assert_eq!(obj.contains_key(PROC_MACRO_SRV_KEY), kept, "{merged}");
+            assert!(obj.contains_key("editor.tabSize"));
+            assert!(merged.contains("// mine"));
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]
@@ -1432,8 +1412,7 @@ mod tests {
         assert_eq!(with_fmt.len(), 7);
         assert_eq!(without_fmt.len(), 6);
         assert!(!without_fmt.iter().any(|(k, _)| k == RUSTFMT_OVERRIDE_KEY));
-        // The proc-macro and check-override keys still ride along.
-        assert!(without_fmt.iter().any(|(k, _)| k == PROC_MACRO_SRV_KEY));
+        // The check-override key still rides along.
         assert!(without_fmt.iter().any(|(k, _)| k == CHECK_OVERRIDE_KEY));
     }
 
@@ -1454,16 +1433,12 @@ mod tests {
     fn vscode_managed_keys_emit_workspace_folder_refs_with_exe_suffix() {
         let (ctx, _launcher_dir) = dummy_ctx();
         let keys = vscode_managed_keys(&ctx);
-        // All four managed path keys reference the launcher dir via
+        // All managed path keys reference the launcher dir via
         // `${workspaceFolder}` so the committed settings file is
         // portable across developers and platforms.
         assert_eq!(
             replace_value(&keys, SERVER_PATH_KEY).as_str().unwrap(),
             "${workspaceFolder}/.vscode/.rules_rust_analyzer/rust_analyzer.exe"
-        );
-        assert_eq!(
-            replace_value(&keys, PROC_MACRO_SRV_KEY).as_str().unwrap(),
-            "${workspaceFolder}/.vscode/.rules_rust_analyzer/rust_analyzer_proc_macro_srv.exe"
         );
         let discover_cmd = replace_value(&keys, DISCOVER_CONFIG_KEY)
             .get("command")
@@ -1743,33 +1718,28 @@ mod tests {
         let obj = parsed.as_object().unwrap();
         assert!(obj.contains_key(SERVER_PATH_KEY));
         assert!(obj.contains_key(DISCOVER_CONFIG_KEY));
-        assert!(obj.contains_key(PROC_MACRO_SRV_KEY));
+        assert!(!obj.contains_key(PROC_MACRO_SRV_KEY));
         assert!(obj.contains_key(RUSTFMT_OVERRIDE_KEY));
         // Toolchain paths land in the right JSON keys.
         assert_eq!(
             obj.get(SERVER_PATH_KEY).unwrap().as_str().unwrap(),
             "/obase/external/ra/rust-analyzer"
         );
-        assert_eq!(
-            obj.get(PROC_MACRO_SRV_KEY).unwrap().as_str().unwrap(),
-            "/obase/external/ra/proc-macro-srv"
-        );
     }
 
     /// JSON's trailing-comma intolerance is the trickiest template-
-    /// substitution case; verify every combination of dropped optional
-    /// blocks still produces valid JSON.
+    /// substitution case; verify the snippet is valid JSON with and
+    /// without the optional block.
     #[test]
     fn print_snippet_is_valid_json_under_every_skip_combination() {
-        for &(skip_pms, skip_fmt) in &[(false, false), (true, false), (false, true), (true, true)] {
+        for skip_fmt in [false, true] {
             let (mut ctx, _) = dummy_ctx();
-            ctx.skip_proc_macro_server = skip_pms;
             ctx.skip_rustfmt = skip_fmt;
             let launcher_dir = Utf8PathBuf::from(DUMMY_WORKSPACE).join(LAUNCHER_SUBDIR);
             let snippet = generate_settings_json(&ctx, &launcher_dir);
             serde_json::from_str::<Value>(&snippet).unwrap_or_else(|e| {
                 panic!(
-                    "snippet not valid JSON for skip_pms={skip_pms} skip_fmt={skip_fmt}: {e}\n--- snippet ---\n{snippet}"
+                    "snippet not valid JSON for skip_fmt={skip_fmt}: {e}\n--- snippet ---\n{snippet}"
                 )
             });
         }
@@ -1783,15 +1753,10 @@ mod tests {
     #[test]
     fn skip_flags_drop_optional_blocks_from_all_snippets() {
         let (mut ctx, _) = dummy_ctx();
-        ctx.skip_proc_macro_server = true;
         ctx.skip_rustfmt = true;
         let launcher_dir = Utf8PathBuf::from(DUMMY_WORKSPACE).join(LAUNCHER_SUBDIR);
 
         let lua = generate_neovim_lua(&ctx, &launcher_dir);
-        assert!(
-            !lua.contains("procMacro"),
-            "lua: procMacro block leaked\n{lua}"
-        );
         assert!(
             !lua.contains("rustfmt = {"),
             "lua: rustfmt block leaked\n{lua}"
@@ -1800,10 +1765,6 @@ mod tests {
         assert!(lua.contains("discoverConfig"));
 
         let toml = generate_helix_toml(&ctx, &launcher_dir);
-        assert!(
-            !toml.contains("procMacro"),
-            "helix: procMacro block leaked\n{toml}"
-        );
         assert!(
             !toml.contains("rustfmt]"),
             "helix: rustfmt block leaked\n{toml}"
@@ -1863,24 +1824,9 @@ mod tests {
             ("helix main", HELIX_TOML_TEMPLATE),
             ("json main", SETTINGS_JSON_TEMPLATE),
         ] {
-            for ph in [
-                TPL_RA_LAUNCHER,
-                TPL_DISCOVER_LAUNCHER,
-                TPL_OPT_PROC_MACRO,
-                TPL_OPT_RUSTFMT,
-            ] {
+            for ph in [TPL_RA_LAUNCHER, TPL_DISCOVER_LAUNCHER, TPL_OPT_RUSTFMT] {
                 assert!(body.contains(ph), "{name} missing {ph}");
             }
-        }
-        for (name, body) in [
-            ("neovim proc_macro", NEOVIM_LUA_PROC_MACRO),
-            ("helix proc_macro", HELIX_TOML_PROC_MACRO),
-            ("json proc_macro", SETTINGS_JSON_PROC_MACRO),
-        ] {
-            assert!(
-                body.contains(TPL_PMS_LAUNCHER),
-                "{name} missing {TPL_PMS_LAUNCHER}"
-            );
         }
         for (name, body) in [
             ("neovim rustfmt", NEOVIM_LUA_RUSTFMT),
@@ -2135,7 +2081,7 @@ mod tests {
     // -----------------------------------------------------------------
 
     #[test]
-    fn write_launcher_paths_json_emits_three_logical_names() {
+    fn write_launcher_paths_json_emits_the_logical_names() {
         let tmp = std::env::temp_dir().join(format!("setup_launcher_json_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).unwrap();
@@ -2166,13 +2112,7 @@ mod tests {
             obj.get("rust_analyzer").unwrap().as_str().unwrap(),
             "/obase/external/ra/rust-analyzer"
         );
-        assert_eq!(
-            obj.get("rust_analyzer_proc_macro_srv")
-                .unwrap()
-                .as_str()
-                .unwrap(),
-            "/obase/external/ra/proc-macro-srv"
-        );
+        assert!(!obj.contains_key("rust_analyzer_proc_macro_srv"));
         assert_eq!(
             obj.get("rustfmt").unwrap().as_str().unwrap(),
             "/obase/external/rfmt/rustfmt"

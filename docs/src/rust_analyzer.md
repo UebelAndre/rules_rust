@@ -73,7 +73,6 @@ Re-runnable at any time. Global flags work on any subcommand.
 
 | Flag | Effect |
 |---|---|
-| `--skip-proc-macro-server` | Don't manage the proc-macro key. |
 | `--skip-rustfmt` | Don't manage the formatter key (use host rustfmt). |
 | `--per-package-workspaces` / `--no-per-package-workspaces` | Opt this developer in/out of per-package workspace splitting (see below). |
 | `--clippy` / `--no-clippy` | Opt this developer in/out of running clippy on save and streaming its diagnostics alongside rustc's. |
@@ -229,6 +228,11 @@ per release: the crates of each are analyzed against the standard library of
 their release, and their proc macros are expanded by the proc-macro server of
 that sysroot. A crate built by two releases appears in both projects.
 
+The server is never configured: rust-analyzer finds it in the sysroot
+(`libexec/rust-analyzer-proc-macro-srv`), where it matches the `rustc` which
+built the proc macros. `setup` removes the `rust-analyzer.procMacro.server`
+key an earlier release wrote.
+
 ## Troubleshooting
 
 ### Symbols / deps look wrong
@@ -251,9 +255,12 @@ base, the `rules_rust_analyzer` directory inside `bazel info output_base`.
 
 ### After a toolchain change
 
-Re-run `setup`. After a `bazel clean --expunge` the launchers do that on
-their own the next time the editor starts rust-analyzer; the first start
-takes as long as the toolchain fetch.
+The standard library and the proc-macro server follow the toolchain on the
+next discovery, which a change to `MODULE.bazel` or a `BUILD` file starts.
+The `rust-analyzer` binary and `rustfmt` are the ones `setup` found: re-run
+it to move them to the new release. After a `bazel clean --expunge` the
+launchers do that on their own the next time the editor starts
+rust-analyzer; the first start takes as long as the toolchain fetch.
 
 ### Noisy `cargo metadata` errors on startup
 
