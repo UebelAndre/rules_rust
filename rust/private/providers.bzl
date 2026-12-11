@@ -185,10 +185,11 @@ RustAnalyzerInfo = provider(
     doc = """\
 RustAnalyzerInfo describes a crate for rust-analyzer.
 
-Every rule compiling a crate provides it; `spec` is the crate's entry for
-`rust-project.json`. The files in `crate_specs` hold the same entries, and
-`rust_analyzer_aspect` exposes them and the artifacts rust-analyzer loads at
-runtime, in `proc_macro_dylibs` and `build_info_out_dirs`, as output groups.
+Every rule compiling a crate provides it, so `@rules_rust//tools/rust_analyzer`
+reads the crate graph from `bazel cquery` without a build; `spec` is the
+crate's entry for `rust-project.json`. The artifacts rust-analyzer loads at
+runtime, in `proc_macro_dylibs` and `build_info_out_dirs`, are built on request
+through the output groups of `rust_analyzer_aspect`.
 """,
     fields = {
         "aliases": "Dict[String, String]: Crate IDs of aliased dependencies, to the names they should be known as in Rust code",
@@ -197,7 +198,6 @@ runtime, in `proc_macro_dylibs` and `build_info_out_dirs`, as output groups.
         "cfgs": "List[String]: features or other compilation `--cfg` settings",
         "crate": "CrateInfo: Crate information.",
         "crate_id": "String: The crate's id in `rust-project.json`, unique to its root module and target",
-        "crate_specs": "Depset[File]: transitive closure of crate spec files",
         "deps": "List[RustAnalyzerInfo]: direct dependencies",
         "env": "Dict[String: String]: Environment variables, used for the `env!` macro",
         "proc_macro_dylib": "File: if this is a proc-macro target, the shared library output",
@@ -211,6 +211,21 @@ RustAnalyzerGroupInfo = provider(
     doc = "RustAnalyzerGroupInfo holds multiple RustAnalyzerInfos",
     fields = {
         "deps": "List[RustAnalyzerInfo]: direct dependencies",
+    },
+)
+
+RustAnalyzerToolchainInfo = provider(
+    doc = """\
+RustAnalyzerToolchainInfo describes the sysroot of the resolved `rust_analyzer_toolchain` for `rust-project.json`.
+
+`@rules_rust//rust/private:rust_analyzer_detect_sysroot` provides it, and
+`@rules_rust//tools/rust_analyzer` reads it from `bazel cquery` along with the
+crates. Paths carry the same placeholders as `RustAnalyzerInfo.spec`.
+""",
+    fields = {
+        "sysroot": "String: The sysroot rust-analyzer runs `rustc` and the proc-macro server from",
+        "sysroot_src": "String: The `library` directory of the standard library sources",
+        "version": "String: The Rust release of the toolchain, or empty when unknown",
     },
 )
 

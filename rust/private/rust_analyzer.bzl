@@ -23,7 +23,7 @@ host and the artifacts `rust_analyzer_aspect` collects.
 
 load("//rust/platform:triple_mappings.bzl", "system_to_dylib_ext")
 load("//rust/private:common.bzl", "rust_common")
-load("//rust/private:providers.bzl", "RustAnalyzerGroupInfo", "RustAnalyzerInfo")
+load("//rust/private:providers.bzl", "RustAnalyzerGroupInfo", "RustAnalyzerInfo", "RustAnalyzerToolchainInfo")
 load(
     "//rust/private:rust_analyzer_info.bzl",
     "EXEC_ROOT_TEMPLATE",
@@ -48,7 +48,6 @@ def _output_groups(info, rust_generated_srcs):
     # two (see `transform_sources`), so build those too.
     own_generated_srcs = [src for src in info.crate.srcs.to_list() if not src.is_source]
     return OutputGroupInfo(
-        rust_analyzer_crate_spec = info.crate_specs,
         rust_analyzer_proc_macro_dylib = info.proc_macro_dylibs,
         rust_analyzer_src = info.build_info_out_dirs,
         rust_generated_srcs = depset(own_generated_srcs, transitive = rust_generated_srcs),
@@ -82,7 +81,6 @@ def _rust_analyzer_aspect_impl(target, ctx):
     if RustAnalyzerGroupInfo in target:
         group = target[RustAnalyzerGroupInfo]
         return [OutputGroupInfo(
-            rust_analyzer_crate_spec = depset(transitive = [dep.crate_specs for dep in group.deps]),
             rust_analyzer_proc_macro_dylib = depset(transitive = [dep.proc_macro_dylibs for dep in group.deps]),
             rust_analyzer_src = depset(transitive = [dep.build_info_out_dirs for dep in group.deps]),
             rust_generated_srcs = depset(transitive = rust_generated_srcs),
@@ -93,7 +91,6 @@ def _rust_analyzer_aspect_impl(target, ctx):
     if rust_common.crate_group_info in target:
         info = rust_analyzer_group_info(getattr(ctx.rule.attr, "deps", []))
         return [info, OutputGroupInfo(
-            rust_analyzer_crate_spec = depset(transitive = [dep.crate_specs for dep in info.deps]),
             rust_analyzer_proc_macro_dylib = depset(transitive = [dep.proc_macro_dylibs for dep in info.deps]),
             rust_analyzer_src = depset(transitive = [dep.build_info_out_dirs for dep in info.deps]),
             rust_generated_srcs = depset(transitive = rust_generated_srcs),
@@ -107,7 +104,6 @@ def _rust_analyzer_aspect_impl(target, ctx):
         # Not a crate: what the aspect produced below this target is built
         # through it.
         return [OutputGroupInfo(
-            rust_analyzer_crate_spec = depset(transitive = _forwarded(ctx, "rust_analyzer_crate_spec")),
             rust_analyzer_proc_macro_dylib = depset(transitive = _forwarded(ctx, "rust_analyzer_proc_macro_dylib")),
             rust_analyzer_src = depset(transitive = _forwarded(ctx, "rust_analyzer_src")),
             rust_generated_srcs = depset(transitive = rust_generated_srcs),
@@ -176,14 +172,14 @@ rust_analyzer_aspect = aspect(
         config_common.toolchain_type(rust_common.toolchain_type, mandatory = False),
     ],
     doc = dedent("""\
-        Collects what rust-analyzer needs of the crates a target depends on.
+        Collects the artifacts rust-analyzer loads for the crates a target depends on.
 
-        `rust_analyzer_crate_spec` holds the `rust-project.json` entries of
-        the crates, `rust_analyzer_proc_macro_dylib` the proc-macro dylibs,
+        `rust_analyzer_proc_macro_dylib` holds the proc-macro dylibs,
         `rust_analyzer_src` the build script output directories and
         `rust_generated_srcs` the generated sources of the transitive crates.
         `@rules_rust//tools/rust_analyzer` builds these groups for the
-        targets of a project. The aspect also describes the
+        targets of a project after reading the crate graph from the
+        `RustAnalyzerInfo` of each crate. The aspect also describes the
         crates of rules outside `rules_rust` which provide `CrateInfo` without
         a `RustAnalyzerInfo` of their own.
     """),
@@ -440,32 +436,24 @@ def _rust_analyzer_detect_sysroot_impl(ctx):
             "rust-analyzer needs the sources of the standard library, the `rust-src` component of the release."
         ).format(ctx.label))
 
-    toolchain_info = {
-        # The derived sysroot is an output tree: rust-analyzer runs its
-        # `bin/rustc` and finds `libexec/rust-analyzer-proc-macro-srv` there.
-        "sysroot": EXEC_ROOT_TEMPLATE + toolchain.sysroot,
-        "sysroot_src": toolchain.sysroot_src,
-        # The release of the `rust_toolchain`, for the generator to gate
-        # the `rust-project.json` features rust-analyzer learned over time.
-        # Empty when the toolchain does not state it; the generator then
-        # assumes the oldest supported rust-analyzer.
-        "version": toolchain.version,
-    }
-
-    output = ctx.actions.declare_file(ctx.label.name + ".rust_analyzer_toolchain.json")
-    ctx.actions.write(
-        output = output,
-        content = json.encode_indent(toolchain_info, indent = " " * 4),
-    )
-
     return [
-        DefaultInfo(files = depset([output])),
-        # The generator builds this group alongside the crate specs, so that
-        # the sysroot the file describes exists in the output base the
-        # discovery build runs in, however many builds and `bazel clean`s
-        # ago rust-analyzer was set up.
+        RustAnalyzerToolchainInfo(
+            # The derived sysroot is an output tree: rust-analyzer runs its
+            # `bin/rustc` and finds `libexec/rust-analyzer-proc-macro-srv` there.
+            sysroot = EXEC_ROOT_TEMPLATE + toolchain.sysroot,
+            sysroot_src = toolchain.sysroot_src,
+            # The release of the `rust_toolchain`, for the generator to gate
+            # the `rust-project.json` features rust-analyzer learned over time.
+            # Empty when the toolchain does not state it; the generator then
+            # assumes the oldest supported rust-analyzer.
+            version = toolchain.version,
+        ),
+        DefaultInfo(files = toolchain.all_files),
+        # The generator builds this group so that the sysroot exists in the
+        # output base its queries run against, however many builds and
+        # `bazel clean`s ago rust-analyzer was set up.
         OutputGroupInfo(
-            rust_analyzer_toolchain = depset([output], transitive = [toolchain.all_files]),
+            rust_analyzer_toolchain = toolchain.all_files,
         ),
     ]
 
@@ -475,8 +463,8 @@ rust_analyzer_detect_sysroot = rule(
         rust_common.rust_analyzer_toolchain_type,
     ],
     doc = dedent("""\
-        Describe the sysroot of the resolved `rust_analyzer_toolchain` in a
-        file for `@rules_rust//tools/rust_analyzer`, and lay the sysroot out
-        in the `rust_analyzer_toolchain` output group.
+        Describe the sysroot of the resolved `rust_analyzer_toolchain` to
+        `@rules_rust//tools/rust_analyzer` through `RustAnalyzerToolchainInfo`,
+        and lay the sysroot out in the `rust_analyzer_toolchain` output group.
     """),
 )

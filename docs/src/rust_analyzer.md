@@ -128,7 +128,15 @@ and no setup step.
 
 ## How discovery works
 
-Discovery and flycheck's build on save run against the analyzer's own
+Discovery reads the crate graph out of Bazel's analysis phase with one
+`bazel cquery`: every crate reachable from the targets of interest, in every
+configuration it is reached in, from the `RustAnalyzerInfo` each crate rule
+provides. No action runs for that, and a crate which does not compile is
+still in the project. A `bazel build` then fetches only what rust-analyzer
+loads at runtime, the proc-macro dylibs, build script outputs and the
+sysroot, and it is skipped when the project needs none.
+
+Both commands, and flycheck's build on save, run against the analyzer's own
 Bazel server, whose output base is the `rules_rust_analyzer` directory
 inside your output base. Your own server is never locked by the IDE, and the
 `json` diagnostics flags the IDE needs never discard its analysis cache. The
@@ -224,9 +232,10 @@ Switch any time by re-running `setup` with or without the flag.
 
 ## Discovered targets
 
-Discover runs `bazel query` on the package's targets (`//pkg:all`), or
-on `//...` for the whole workspace, and builds the result. Targets
-tagged `manual` are included. Incompatible targets are skipped.
+Discovery resolves the package's targets (`//pkg:all`), or `//...` for
+the whole workspace, with `bazel cquery` and reads the crate graph from
+the result. Targets tagged `manual` are included. Incompatible targets
+are skipped.
 
 In a large or mixed-language workspace, limit whole-workspace discovery
 to the targets you edit:

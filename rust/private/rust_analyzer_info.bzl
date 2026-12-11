@@ -1,9 +1,11 @@
 """The description of a crate for rust-analyzer.
 
 Every rule which compiles a crate provides a `RustAnalyzerInfo` carrying the
-crate's entry for `rust-project.json`. The entry is also written to a file
-for the project generator, and `rust_analyzer_aspect` collects those files
-and the artifacts rust-analyzer loads at runtime into output groups.
+crate's entry for `rust-project.json`, so the project generator reads the
+crate graph out of the analysis phase (`bazel cquery`) without building
+anything. Only the artifacts rust-analyzer loads at runtime, the proc-macro
+dylibs and the build script outputs, need a build, and `rust_analyzer_aspect`
+collects those into output groups.
 """
 
 load("//rust/private:providers.bzl", "RustAnalyzerGroupInfo", "RustAnalyzerInfo")
@@ -256,8 +258,7 @@ def rust_analyzer_info(
 
     Returns:
         RustAnalyzerInfo: The description, with the crate's `rust-project.json`
-            entry in `spec`, the files holding the entries of the crate and its
-            dependencies and the transitive artifacts rust-analyzer loads.
+            entry in `spec` and the transitive artifacts rust-analyzer loads.
     """
     if deps == None:
         deps, label_index = collect_rust_analyzer_deps(attr)
@@ -282,12 +283,6 @@ def rust_analyzer_info(
     target = crate_target(toolchain)
     spec = _create_single_crate(ctx, attr, srcs, toolchain, crate_info, target, cfgs, deps, aliases, build_info, proc_macro_dylib)
 
-    crate_spec = ctx.actions.declare_file("{}.rust_analyzer_crate_spec.json".format(ctx.label.name))
-    ctx.actions.write(
-        output = crate_spec,
-        content = json.encode_indent(spec, indent = " " * 4),
-    )
-
     out_dirs = [build_info.out_dir] if build_info != None and build_info.out_dir != None else []
     return RustAnalyzerInfo(
         aliases = aliases,
@@ -296,7 +291,6 @@ def rust_analyzer_info(
         cfgs = cfgs,
         crate = crate_info,
         crate_id = spec["crate_id"],
-        crate_specs = depset(direct = [crate_spec], transitive = [dep.crate_specs for dep in deps]),
         deps = deps,
         env = crate_info.rustc_env,
         proc_macro_dylib = proc_macro_dylib,
