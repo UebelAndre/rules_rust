@@ -126,6 +126,37 @@ The discovery build lays that sysroot out in the output base it runs in, so a
 `bazel clean` or a different `--output_base` costs a rebuild of a few symlinks
 and no setup step.
 
+## Multiple configurations
+
+A crate built in several configurations is several rust-analyzer crates, one
+per target. A library behind `rust_wasm_bindgen` which the host also uses, for
+instance, appears once for `wasm32-unknown-unknown` with the `cfg`s and
+dependencies of that build and once for the host. rust-analyzer analyzes a
+file against each crate it belongs to.
+
+A rule of your own which builds a crate in another configuration needs one
+thing for this: `aspects = [rust_analyzer_aspect]` on the attribute naming
+the crate. It does not have to forward any provider or output group.
+
+A `rust_test(crate = ":lib")` and its library share a target and remain one
+crate, with the union of their dependencies and the test's label for the
+codelens runnables.
+
+To analyze everything for one platform instead, give the discovery build a
+`--config` which sets `--platforms`:
+
+```
+# .bazelrc
+build:wasm --platforms=@rules_rust//rust/platform:wasm32
+```
+
+```
+bazel run @rules_rust//tools/rust_analyzer:gen_rust_project -- --config=wasm
+```
+
+The `discover_bazel_rust_project` binary behind `setup` takes the same
+through `--bazel_arg=--config=wasm`.
+
 ## Troubleshooting
 
 ### Symbols / deps look wrong
