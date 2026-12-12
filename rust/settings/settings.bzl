@@ -608,6 +608,25 @@ def incompatible_do_not_include_link_inputs_in_rlib_compile_inputs():
         issue = "https://github.com/bazelbuild/rules_rust/issues/4561",
     )
 
+def panic_strategy():
+    """The panic strategy crates are compiled with: `unwind` or `abort`. Empty leaves it to the target.
+
+    The flag is not given to crates built for the exec configuration (build scripts, procedural
+    macros and what they depend on), which rustc needs to unwind. A crate's own `rustc_flags` come
+    after it. A test harness only takes `abort` with `-Zpanic-abort-tests`, which is a nightly flag.
+
+    https://doc.rust-lang.org/rustc/codegen-options/index.html#panic
+    """
+    string_flag(
+        name = "panic_strategy",
+        build_setting_default = "",
+        values = [
+            "",
+            "abort",
+            "unwind",
+        ],
+    )
+
 def codegen_units():
     """The default value for `--codegen-units` which also affects resource allocation for rustc actions.
 

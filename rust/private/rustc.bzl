@@ -1661,6 +1661,7 @@ def construct_arguments(
     add_edition_flags(rustc_flags, crate_info)
     _add_lto_flags(ctx, toolchain, rustc_flags, crate_info)
     _add_codegen_units_flags(toolchain, emit, rustc_flags)
+    _add_panic_strategy_flags(ctx, toolchain, crate_info, rustc_flags)
 
     # Use linker_type to determine whether to use direct or indirect linker invocation
     # If linker_type is not explicitly set, infer from which linker is actually being used
@@ -3021,6 +3022,27 @@ def _add_codegen_units_flags(toolchain, emit, args):
         return
 
     args.add("-Ccodegen-units={}".format(toolchain._codegen_units))
+
+def _add_panic_strategy_flags(ctx, toolchain, crate_info, args):
+    """Adds the flag of `--@rules_rust//rust/settings:panic_strategy` to an Args object.
+
+    https://doc.rust-lang.org/rustc/codegen-options/index.html#panic
+
+    Args:
+        ctx (ctx): The current target's context object.
+        toolchain (rust_toolchain): The current target's `rust_toolchain`.
+        crate_info (CrateInfo): The crate being compiled.
+        args (Args): A reference to an Args object
+    """
+    if not toolchain._panic_strategy:
+        return
+
+    # rustc unwinds out of a procedural macro, and a build script runs on the
+    # exec platform, where the strategy of the target has no say.
+    if crate_info.type == "proc-macro" or is_exec_configuration(ctx):
+        return
+
+    args.add("-Cpanic={}".format(toolchain._panic_strategy))
 
 def establish_cc_info(ctx, attr, crate_info, toolchain, cc_toolchain, feature_configuration, interface_library, use_pic, debug_context = None):
     """If the produced crate is suitable yield a CcInfo to allow for interop with cc rules

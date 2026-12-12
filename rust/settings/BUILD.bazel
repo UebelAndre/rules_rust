@@ -32,6 +32,7 @@ load(
     "incompatible_do_not_include_transitive_data_in_compile_inputs",
     "lto",
     "no_std",
+    "panic_strategy",
     "per_crate_rustc_flag",
     "pipelined_compilation",
     "rename_first_party_crates",
@@ -126,6 +127,8 @@ incompatible_do_not_include_transitive_data_in_compile_inputs()
 lto()
 
 no_std()
+
+panic_strategy()
 
 per_crate_rustc_flag()
 

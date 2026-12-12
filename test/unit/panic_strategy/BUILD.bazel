@@ -1,0 +1,5 @@
+load(":panic_strategy_test_suite.bzl", "panic_strategy_test_suite")
+
+panic_strategy_test_suite(
+    name = "panic_strategy_test_suite",
+)
