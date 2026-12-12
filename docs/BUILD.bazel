@@ -173,6 +173,26 @@ stardoc(
 )
 
 stardoc(
+    name = "rust_miri_test",
+    out = "src/rust_miri_test.md",
+    input = "@rules_rust//rust:rust_miri_test.bzl",
+    symbol_names = ["rust_miri_test"],
+    deps = [":all_docs"],
+)
+
+stardoc(
+    name = "miri_toolchain",
+    out = "src/miri_toolchain.md",
+    input = "@rules_rust//rust:miri_toolchain.bzl",
+    symbol_names = [
+        "find_miri",
+        "miri_stdlib",
+        "miri_toolchain",
+    ],
+    deps = [":all_docs"],
+)
+
+stardoc(
     name = "rust_clippy",
     out = "src/rust_clippy.md",
     input = "@rules_rust//rust:rust_clippy.bzl",
@@ -387,6 +407,7 @@ mdbook(
         ":crate_universe_bzlmod",
         ":crate_universe_workspace",
         ":extract_cargo_lints",
+        ":miri_toolchain",
         ":providers",
         ":rust_analyzer_toolchain",
         ":rust_binary",
@@ -403,6 +424,7 @@ mdbook(
         ":rust_library_group",
         ":rust_lint_config",
         ":rust_mdbook",
+        ":rust_miri_test",
         ":rust_proc_macro",
         ":rust_prost",
         ":rust_pyo3",

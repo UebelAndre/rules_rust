@@ -34,6 +34,10 @@ cover.
   same way. The `clippy_driver` and `cargo_clippy` attributes of `rust_toolchain`
   are deprecated in its favor and are only consulted when no `clippy_toolchain`
   is registered.
+- [miri_toolchain](./miri_toolchain.md) — Declare a toolchain providing `miri`
+  and the standard library it compiled, used by the [miri](./miri.md) rules.
+  The `rust` module extension declares one for every nightly toolchain and
+  registers none: `register_toolchains("@rust_toolchains//miri:all")` does.
 - [rustfmt_toolchain](./rustfmt_toolchain.md) — Declare a toolchain providing the
   `rustfmt` binary used by [rustfmt](./rustfmt.md) rules.
 - [rust_analyzer_toolchain](./rust_analyzer_toolchain.md) — Declare a toolchain

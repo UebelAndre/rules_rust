@@ -4,11 +4,13 @@ load("@bazel_tools//tools/build_defs/repo:utils.bzl", "maybe")
 load("//rust/platform:triple.bzl", "triple")
 load("//rust/platform:triple_mappings.bzl", "triple_to_constraint_set")
 load("//rust/private:common.bzl", "rust_common")
+load("//rust/private:miri_stdlib_repository.bzl", "rust_miri_stdlib_repository")
 load("//rust/private:nightly_versions.bzl", "NIGHTLY_VERSION_TRANSITIONS")
 load(
     "//rust/private:repository_utils.bzl",
     "BUILD_for_cargo_toolchain",
     "BUILD_for_clippy_toolchain",
+    "BUILD_for_miri_toolchain",
     "BUILD_for_rust_analyzer_toolchain",
     "BUILD_for_rust_toolchain",
     "BUILD_for_rustdoc_toolchain",
@@ -16,11 +18,13 @@ load(
     "DEFAULT_EXTRA_TARGET_TRIPLES",
     "DEFAULT_NIGHTLY_VERSION",
     "DEFAULT_STATIC_RUST_URL_TEMPLATES",
+    "MIRI_TOOLCHAIN_TYPE",
     "check_version_valid",
     "includes_rust_analyzer_proc_macro_srv",
     "load_cargo",
     "load_clippy",
     "load_llvm_tools",
+    "load_miri",
     "load_rust_analyzer",
     "load_rust_compiler",
     "load_rust_mingw",
@@ -78,9 +82,15 @@ COMPANION_TOOLCHAIN_TYPES = {
 # rust-analyzer (with the sources of the standard library it reads) are
 # fetched only once a `cargo_toolchain`, `clippy_toolchain` or
 # `rust_analyzer_toolchain` is analyzed, which happens only for targets which
-# run them, and llvm-tools only under `bazel coverage`. rustfmt is not part
-# of a toolchain: `rustfmt_toolchain` has a repository of its own, with the
-# compiler its build requires.
+# run them, and llvm-tools only under `bazel coverage`. Miri, which nightly
+# releases alone ship, has a repository too, with the sources its standard
+# library is compiled from; each target triple has a repository of that
+# standard library's crates (see `rust_miri_stdlib_repository`). Both are
+# fetched once a `miri_toolchain` is analyzed, and the hub declares those in
+# a package of their own, which a module registers itself (see
+# `toolchain_repository_hub`).
+# rustfmt is not part of a toolchain: `rustfmt_toolchain` has a repository of
+# its own, with the compiler its build requires.
 #
 # The names are those of the archives on the static file server
 # (`rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.gz`), hyphens included.
@@ -92,6 +102,7 @@ COMPONENT = struct(
     cargo = "cargo",
     clippy = "clippy",
     llvm_tools = "llvm-tools",
+    miri = "miri",
     rust_analyzer = "rust-analyzer-preview",
     rust_mingw = "rust-mingw",
     rust_src = "rust-src",
@@ -104,9 +115,14 @@ COMPILER_COMPONENTS = [COMPONENT.rustc, COMPONENT.rust_mingw, COMPONENT.rust_std
 LLVM_TOOLS_COMPONENTS = [COMPONENT.llvm_tools]
 CARGO_COMPONENTS = [COMPONENT.cargo]
 CLIPPY_COMPONENTS = [COMPONENT.clippy]
+MIRI_COMPONENTS = [COMPONENT.miri, COMPONENT.rust_src]
 RUST_ANALYZER_COMPONENTS = [COMPONENT.rust_analyzer, COMPONENT.rust_src]
 TARGET_COMPONENTS = [COMPONENT.rust_std, COMPONENT.rustc_dev]
-ALL_COMPONENTS = COMPILER_COMPONENTS + LLVM_TOOLS_COMPONENTS + CARGO_COMPONENTS + CLIPPY_COMPONENTS + RUST_ANALYZER_COMPONENTS
+
+# What a self-contained repository downloads. Miri is left out: every other
+# component ships with every release, Miri with nightly ones alone.
+DEFAULT_COMPONENTS = COMPILER_COMPONENTS + LLVM_TOOLS_COMPONENTS + CARGO_COMPONENTS + CLIPPY_COMPONENTS + RUST_ANALYZER_COMPONENTS
+ALL_COMPONENTS = DEFAULT_COMPONENTS + MIRI_COMPONENTS
 
 # The repository holding rust-analyzer and `rust-src`, named apart from the
 # archives since it holds two of them.
@@ -119,6 +135,7 @@ _SHARED_REPOSITORIES = {
     COMPONENT.cargo: CARGO_COMPONENTS,
     COMPONENT.clippy: CLIPPY_COMPONENTS,
     COMPONENT.llvm_tools: LLVM_TOOLS_COMPONENTS,
+    COMPONENT.miri: MIRI_COMPONENTS,
     RUST_ANALYZER_REPOSITORY: RUST_ANALYZER_COMPONENTS,
     COMPONENT.rustc: COMPILER_COMPONENTS,
 }
@@ -129,6 +146,10 @@ def _companion_toolchain_labels(tools_repo_name):
         name: "@{}//:{}".format(tools_repo_name, name)
         for name in COMPANION_TOOLCHAIN_TYPES
     }
+
+def _miri_hub_name(toolchain_name):
+    """The name of the `miri_toolchain`'s `toolchain` target in the hub repository."""
+    return "{}__miri".format(toolchain_name)
 
 def _companion_hub_name(toolchain_name, companion):
     """The name of a companion's `toolchain` target in the hub repository."""
@@ -285,6 +306,16 @@ def rust_register_toolchains(
                 toolchain_types[companion_name] = companion_type
                 toolchain_target_settings[companion_name] = toolchain_target_settings[toolchain.name]
 
+            # Nightly releases alone ship Miri.
+            if toolchain.channel.name == "nightly":
+                miri_name = _miri_hub_name(toolchain.name)
+                toolchain_names.append(miri_name)
+                toolchain_labels[miri_name] = "@{}//:miri_toolchain".format(toolchain.name + "_tools")
+                exec_compatible_with_by_toolchain[miri_name] = exec_compatible_with_by_toolchain[toolchain.name]
+                target_compatible_with_by_toolchain[miri_name] = toolchain.target_constraints
+                toolchain_types[miri_name] = MIRI_TOOLCHAIN_TYPE
+                toolchain_target_settings[miri_name] = toolchain_target_settings[toolchain.name]
+
     # Rustfmt toolchains per exec triple
     for exec_triple, name in rustfmt_toolchain_triples.items():
         rustfmt_repo_name = "rustfmt_{}__{}".format(rustfmt_version.replace("/", "-"), exec_triple)
@@ -359,15 +390,15 @@ _RUST_TOOLCHAIN_REPOSITORY_ATTRS = {
     "components": attr.string_list(
         doc = (
             "The archives of the release to download into this repository, among `rustc`, `llvm-tools`, " +
-            "`rust-mingw`, `cargo`, `clippy`, `rust-analyzer-preview`, `rust-src`, `rust-std` and `rustc-dev`. " +
+            "`rust-mingw`, `cargo`, `clippy`, `miri`, `rust-analyzer-preview`, `rust-src`, `rust-std` and `rustc-dev`. " +
             "Each is downloaded only " +
             "where the release and the attributes call for it (`rustc-dev` needs `dev_components`, " +
             "`rust-mingw` a `*-pc-windows-gnu` platform, ...). The toolchains declared here (see `declare_toolchains`) " +
             "take the components not downloaded from `rustc_anchor`, `std_anchor`, " +
-            "`cargo_anchor`, `clippy_anchor`, `llvm_tools_anchor` and `rust_analyzer_anchor`. The default downloads everything into one " +
-            "self-contained repository."
+            "`cargo_anchor`, `clippy_anchor`, `llvm_tools_anchor`, `miri_anchor` and `rust_analyzer_anchor`. The default downloads everything " +
+            "but `miri`, which nightly releases alone ship, into one self-contained repository."
         ),
-        default = ALL_COMPONENTS,
+        default = DEFAULT_COMPONENTS,
     ),
     "declare_toolchains": attr.bool(
         doc = (
@@ -411,6 +442,19 @@ _RUST_TOOLCHAIN_REPOSITORY_ATTRS = {
             "A label to any file in the repository holding the `llvm-tools` component when it is not in " +
             "`components`. The `rust_toolchain` declared here takes `llvm-cov`, `llvm-profdata` and their " +
             "libraries from there under `bazel coverage` only, so other builds do not fetch that repository."
+        ),
+    ),
+    "miri_anchor": attr.label(
+        doc = (
+            "A label to any file in the repository holding the `miri` and `rust-src` components when `miri` " +
+            "is not in `components`. The `miri_toolchain` declared here with `miri_stdlib` takes Miri " +
+            "from there, so that repository is fetched only when a target runs Miri."
+        ),
+    ),
+    "miri_stdlib": attr.label(
+        doc = (
+            "The `miri_stdlib` of a `rust_miri_stdlib_repository` for this toolchain's release and target. " +
+            "A `miri_toolchain` is declared here around it and the `miri` of `miri_anchor` (or `components`)."
         ),
     ),
     "netrc": attr.string(
@@ -590,12 +634,14 @@ def _rust_toolchain_tools_repository_impl(ctx):
     cargo_anchor = None if COMPONENT.cargo in components else ctx.attr.cargo_anchor
     clippy_anchor = None if COMPONENT.clippy in components else ctx.attr.clippy_anchor
     llvm_tools_anchor = None if COMPONENT.llvm_tools in components else ctx.attr.llvm_tools_anchor
+    miri_anchor = None if COMPONENT.miri in components else ctx.attr.miri_anchor
     rust_analyzer_anchor = None if COMPONENT.rust_analyzer in components else ctx.attr.rust_analyzer_anchor
     has_rustc = COMPONENT.rustc in components or bool(rustc_anchor)
     has_std = COMPONENT.rust_std in components or bool(std_anchor)
     has_cargo = COMPONENT.cargo in components or bool(cargo_anchor)
     has_clippy = COMPONENT.clippy in components or bool(clippy_anchor)
     has_rust_analyzer = COMPONENT.rust_analyzer in components or bool(rust_analyzer_anchor)
+    has_miri = COMPONENT.miri in components or bool(miri_anchor)
 
     # The proc-macro server ships in the `rustc` archive from Rust 1.64.0.
     include_proc_macro_srv = includes_rust_analyzer_proc_macro_srv(version, iso_date)
@@ -615,9 +661,9 @@ def _rust_toolchain_tools_repository_impl(ctx):
     # binary, as a rustup toolchain has them. Resolving a path in another
     # repository may restart this rule, so it happens before any download.
     compiler_root = None
-    if COMPONENT.rustc not in components and (COMPONENT.clippy in components or COMPONENT.rust_analyzer in components):
+    if COMPONENT.rustc not in components and (COMPONENT.clippy in components or COMPONENT.miri in components or COMPONENT.rust_analyzer in components):
         if not rustc_anchor:
-            fail("{}: `clippy` or `rust-analyzer-preview` without `rustc` in `components` needs `rustc_anchor`, whose libraries the binaries load".format(ctx.name))
+            fail("{}: `clippy`, `miri` or `rust-analyzer-preview` without `rustc` in `components` needs `rustc_anchor`, whose libraries the binaries load".format(ctx.name))
         compiler_root = _repository_root(ctx, rustc_anchor)
 
     build_components = []
@@ -644,6 +690,16 @@ def _rust_toolchain_tools_repository_impl(ctx):
         )
         build_components.append(clippy_content)
         sha256s.update(clippy_sha256)
+
+    if COMPONENT.miri in components:
+        miri_content, miri_sha256 = load_miri(
+            ctx = ctx,
+            iso_date = iso_date,
+            target_triple = exec_triple,
+            version = version,
+        )
+        build_components.append(miri_content)
+        sha256s.update(miri_sha256)
 
     if COMPONENT.cargo in components:
         cargo_content, cargo_sha256 = load_cargo(
@@ -803,6 +859,16 @@ def _rust_toolchain_tools_repository_impl(ctx):
             rust_toolchain = "//:rust_toolchain",
         ))
 
+        # The standard library Miri compiled is declared in a repository of
+        # its own, fetched with Miri once a target runs it.
+        if has_miri and ctx.attr.miri_stdlib:
+            build_components.append(BUILD_for_miri_toolchain(
+                name = "miri_toolchain",
+                miri = tool_label(miri_anchor, "miri_bin"),
+                rust_std = "@@{}//:{}".format(ctx.attr.miri_stdlib.repo_name, ctx.attr.miri_stdlib.name),  # buildifier: disable=canonical-repository
+                rust_toolchain = "//:rust_toolchain",
+            ))
+
         if has_rust_analyzer:
             build_components.append(BUILD_for_rust_analyzer_toolchain(
                 name = "rust_analyzer_toolchain",
@@ -870,7 +936,7 @@ def _shared_tool_repositories(
 
     They are `<name>__rustc`, holding the compiler, the tools which run beside
     it and the standard library of the execution platform, `<name>__llvm-tools`,
-    `<name>__cargo`, `<name>__clippy` and `<name>__rust_analyzer` (rust-analyzer
+    `<name>__cargo`, `<name>__clippy`, `<name>__miri` and `<name>__rust_analyzer` (rust-analyzer
     with the sources of the standard library). None declares toolchains; the
     repositories of the target triples do, pointing here.
 
@@ -911,7 +977,7 @@ def _shared_tool_repositories(
             declare_toolchains = False,
             dlltool = dlltool if is_compiler else None,
             dev_components = dev_components if is_compiler else False,
-            # Clippy links the compiler's libraries beside `clippy-driver`.
+            # Clippy and Miri link the compiler's libraries beside their binaries.
             rustc_anchor = None if is_compiler else repositories[COMPONENT.rustc],
             **kwargs
         )
@@ -922,6 +988,7 @@ def _shared_anchors(shared):
     return {
         "cargo_anchor": shared[COMPONENT.cargo],
         "clippy_anchor": shared[COMPONENT.clippy],
+        "miri_anchor": shared[COMPONENT.miri],
         "llvm_tools_anchor": shared[COMPONENT.llvm_tools],
         "rust_analyzer_anchor": shared[RUST_ANALYZER_REPOSITORY],
         "rustc_anchor": shared[COMPONENT.rustc],
@@ -1218,6 +1285,7 @@ def rust_repository_set(
     triple), `<name>__<channel>__cargo`, `<name>__<channel>__clippy` and
     `<name>__<channel>__rust_analyzer` (fetched only by targets running Cargo, Clippy or
     rust-analyzer), `<name>__<channel>__llvm-tools` (fetched only under `bazel coverage`),
+    `<name>__<channel>__miri` (nightly's Miri, fetched only by a `miri_toolchain` naming its `miri_bin`),
     and one `<name>__<target_triple>__<channel>_tools` per target triple holding the toolchain
     declarations and, for another target triple, its standard library.
 
@@ -1305,6 +1373,20 @@ def rust_repository_set(
         tc_target_compatible_with = toolchain.target_constraints if toolchain.target_constraints != None else triple_to_constraint_set(toolchain.target_triple)
         tools_repo_name = "{}_tools".format(toolchain.name)
 
+        # Nightly releases alone ship Miri. The standard library it compiles
+        # is specific to the target, like the toolchain.
+        miri_stdlib_repo_name = None
+        if toolchain.channel.name == "nightly":
+            miri_stdlib_repo_name = "{}_miri".format(toolchain.name)
+            rust_miri_stdlib_repository(
+                name = miri_stdlib_repo_name,
+                exec_triple = exec_triple,
+                target_triple = toolchain.target_triple,
+                version = toolchain.channel.version,
+                miri_anchor = shared[COMPONENT.miri],
+                rustc_anchor = shared[COMPONENT.rustc],
+            )
+
         rust_toolchain_tools_repository(
             name = tools_repo_name,
             exec_triple = exec_triple,
@@ -1324,6 +1406,7 @@ def rust_repository_set(
             auth = auth,
             netrc = netrc,
             auth_patterns = auth_patterns,
+            miri_stdlib = "@{}//:miri_stdlib".format(miri_stdlib_repo_name) if miri_stdlib_repo_name else None,
             **(_shared_anchors(shared) | _target_components(exec_triple, toolchain.target_triple, shared))
         )
 
@@ -1354,6 +1437,18 @@ def rust_repository_set(
                 "target_settings": target_settings,
                 "toolchain_type": companion_type,
                 "tools_toolchain_label": companion_labels[companion],
+            }
+
+        # Nightly releases alone ship Miri.
+        if toolchain.channel.name == "nightly":
+            miri_name = _miri_hub_name(toolchain.name)
+            all_toolchain_details[miri_name] = {
+                "exec_compatible_with": tc_exec_compatible_with,
+                "name": miri_name,
+                "target_compatible_with": tc_target_compatible_with,
+                "target_settings": target_settings,
+                "toolchain_type": MIRI_TOOLCHAIN_TYPE,
+                "tools_toolchain_label": "@{}//:miri_toolchain".format(tools_repo_name),
             }
 
     return all_toolchain_details

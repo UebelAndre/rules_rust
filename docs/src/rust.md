@@ -53,6 +53,8 @@ Rules that layer on top of the core rules live on their own pages:
 - [rustdoc](./rustdoc.md) — Generate and test Rust documentation.
 - [clippy](./clippy.md) — Run [Clippy](https://github.com/rust-lang/rust-clippy)
   over Rust targets.
+- [miri](./miri.md) — Interpret Rust targets with [Miri](https://github.com/rust-lang/miri)
+  to detect undefined behavior.
 - [rustfmt](./rustfmt.md) — Run [rustfmt](https://github.com/rust-lang/rustfmt)
   over Rust targets.
 - [unpretty](./unpretty.md) — Emit `rustc -Zunpretty=...` output for a crate.

@@ -259,6 +259,27 @@ def BUILD_for_clippy(target_triple):
         binary_ext = system_to_binary_ext(target_triple.system),
     )
 
+_build_file_for_miri_template = """\
+filegroup(
+    name = "miri_bin",
+    srcs = ["bin/miri{binary_ext}"],
+    visibility = ["//visibility:public"],
+)
+"""
+
+def BUILD_for_miri(target_triple):
+    """Emits a BUILD file the miri archive.
+
+    Args:
+        target_triple (struct): The triple of the target platform
+
+    Returns:
+        str: The contents of a BUILD file
+    """
+    return _build_file_for_miri_template.format(
+        binary_ext = system_to_binary_ext(target_triple.system),
+    )
+
 _build_file_for_llvm_tools = """\
 filegroup(
     name = "llvm_lib",
@@ -746,6 +767,35 @@ def load_clippy(ctx, iso_date, target_triple, version):
 
     return BUILD_for_clippy(target_triple), sha256
 
+def load_miri(ctx, iso_date, target_triple, version):
+    """Loads Miri and yields corresponding BUILD for it
+
+    Args:
+        ctx (repository_ctx): A repository_ctx.
+        iso_date (str): The date of the tool (or None, if the version is a specific version).
+        target_triple (struct): The Rust-style target that Miri runs on.
+        version (str): The version of the tool among \"nightly\", \"beta\", or an exact version.
+
+    Returns:
+        Tuple[str, str]: The BUILD file contents for Miri and the sha256 of it's artifact
+    """
+    if version != "nightly":
+        fail((
+            "{}: the `miri` component ships with nightly releases only, and this toolchain is {}. A " +
+            "`miri_toolchain` for another channel needs a `miri` built from that release's sources."
+        ).format(ctx.name, version))
+
+    sha256 = load_arbitrary_tool(
+        ctx,
+        iso_date = iso_date,
+        target_triple = target_triple,
+        tool_name = "miri",
+        tool_subdirectories = ["miri-preview"],
+        version = version,
+    )
+
+    return BUILD_for_miri(target_triple), sha256
+
 def load_cargo(ctx, iso_date, target_triple, version):
     """Loads Cargo and yields corresponding BUILD for it
 
@@ -873,6 +923,37 @@ def BUILD_for_rust_analyzer_toolchain(name, rust_analyzer, proc_macro_srv, rust_
         rust_analyzer = rust_analyzer,
         proc_macro_srv = repr(proc_macro_srv),
         rust_src = rust_src,
+        rust_toolchain = rust_toolchain,
+    )
+
+_build_file_for_miri_toolchain_template = """\
+load("@rules_rust//rust:miri_toolchain.bzl", "miri_toolchain")
+
+miri_toolchain(
+    name = "{name}",
+    miri = "{miri}",
+    rust_std = "{rust_std}",
+    rust_toolchain = "{rust_toolchain}",
+    visibility = ["//visibility:public"],
+)
+"""
+
+def BUILD_for_miri_toolchain(name, miri, rust_std, rust_toolchain):
+    """Emits a `miri_toolchain` target.
+
+    Args:
+        name (str): The name of the toolchain target.
+        miri (str): The label of the `miri` binary.
+        rust_std (str): The label of the standard library Miri compiled, a `miri_stdlib`.
+        rust_toolchain (str): The label of the `rust_toolchain` from the same release, which the toolchain takes its release from.
+
+    Returns:
+        str: The contents of a BUILD file
+    """
+    return _build_file_for_miri_toolchain_template.format(
+        name = name,
+        miri = miri,
+        rust_std = rust_std,
         rust_toolchain = rust_toolchain,
     )
 
@@ -1320,6 +1401,9 @@ def select_rust_version(versions):
 
     return current
 
+# The toolchain type of a `miri_toolchain`, as the hub is given it.
+MIRI_TOOLCHAIN_TYPE = "@rules_rust//rust/miri:toolchain_type"
+
 def BUILD_for_toolchain_hub(
         toolchain_names,
         toolchain_labels,
@@ -1360,8 +1444,26 @@ def _toolchain_repository_hub_impl(repository_ctx):
         repository_ctx.name,
     ))
 
+    # Miri's toolchains are for a module to opt into, so they are declared
+    # in a package of their own, which `//:all` does not reach:
+    # `register_toolchains("@<hub>//miri:all")` registers them.
+    toolchain_types = repository_ctx.attr.toolchain_types
+    miri_toolchain_names = [
+        name
+        for name in repository_ctx.attr.toolchain_names
+        if toolchain_types[name] == MIRI_TOOLCHAIN_TYPE
+    ]
+    repository_ctx.file("miri/BUILD.bazel", BUILD_for_toolchain_hub(
+        toolchain_names = miri_toolchain_names,
+        toolchain_labels = repository_ctx.attr.toolchain_labels,
+        toolchain_types = toolchain_types,
+        target_settings = repository_ctx.attr.target_settings,
+        target_compatible_with = repository_ctx.attr.target_compatible_with,
+        exec_compatible_with = repository_ctx.attr.exec_compatible_with,
+    ))
+
     repository_ctx.file("BUILD.bazel", BUILD_for_toolchain_hub(
-        toolchain_names = repository_ctx.attr.toolchain_names,
+        toolchain_names = [name for name in repository_ctx.attr.toolchain_names if name not in miri_toolchain_names],
         toolchain_labels = repository_ctx.attr.toolchain_labels,
         toolchain_types = repository_ctx.attr.toolchain_types,
         target_settings = repository_ctx.attr.target_settings,

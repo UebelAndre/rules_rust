@@ -3,6 +3,7 @@
 - [rust](rust.md): standard rust rules for building and testing libraries and binaries.
 - [rustdoc](rustdoc.md): rules for generating and testing rust documentation.
 - [clippy](clippy.md): rules for running [clippy](https://github.com/rust-lang/rust-clippy#readme).
+- [miri](miri.md): rules for running [miri](https://github.com/rust-lang/miri#readme).
 - [rustfmt](rustfmt.md): rules for running [rustfmt](https://github.com/rust-lang/rustfmt#readme).
 - [cargo](cargo.md): Rules dedicated to Cargo compatibility. ie: [`build.rs` scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html).
 - [crate_universe](external_crates.md): Rules for generating Bazel targets for external crate dependencies.

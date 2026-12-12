@@ -1,0 +1,3 @@
+load(":miri_stdlib_test.bzl", "miri_stdlib_test_suite")
+
+miri_stdlib_test_suite(name = "miri_stdlib_tests")
