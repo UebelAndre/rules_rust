@@ -1,0 +1,5 @@
+load(":sysroot_bin_test.bzl", "sysroot_bin_test_suite")
+
+exports_files(["all_bytes.bin"])
+
+sysroot_bin_test_suite(name = "sysroot_bin_test_suite")
