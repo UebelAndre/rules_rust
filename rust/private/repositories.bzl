@@ -719,6 +719,20 @@ def _rust_toolchain_tools_repository_impl(ctx):
         )
         sha256s.update(rustc_dev_sha256)
 
+    # The compiler's crates in `rustc-dev` link `libLLVM` by name, and the
+    # copy the linker finds is the one `llvm-tools` puts beside them in
+    # `lib/rustlib/<triple>/lib`, which is why rustup has `rustc-dev` installed
+    # together with `llvm-tools`. The archive is otherwise fetched into a
+    # repository of its own, and only for coverage.
+    if COMPONENT.rustc in components and ctx.attr.dev_components and include_llvm_tools and COMPONENT.llvm_tools not in components:
+        _, llvm_tools_sha256 = load_llvm_tools(
+            ctx = ctx,
+            target_triple = exec_triple,
+            version = version,
+            iso_date = iso_date,
+        )
+        sha256s.update(llvm_tools_sha256)
+
     # Linked once every component is extracted: an archive extracted after
     # `lib/` is a link to the compiler repository would be written into that
     # repository, and lost whenever it is fetched again on its own.
