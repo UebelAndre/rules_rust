@@ -45,6 +45,45 @@ _bootstrap_ignores_cc_common_link_test = analysistest.make(
     },
 )
 
+def _bootstrap_apple_env_test_impl(ctx):
+    env = analysistest.begin(ctx)
+    action = _rustc_action(analysistest.target_under_test(env))
+
+    # Nothing can expand `${pwd}` in the environment. rustc ignores an
+    # `SDKROOT` that is not absolute, so the linker gets the path instead.
+    asserts.false(env, "SDKROOT" in action.env, "Unexpected SDKROOT in {}".format(action.env))
+    link_args = [arg for arg in action.argv if arg.startswith("--codegen=link-arg=")]
+    is_apple = any([arg.startswith("--target=") and "-apple-" in arg for arg in action.argv])
+    if is_apple:
+        asserts.equals(
+            env,
+            ["--codegen=link-arg=-isysroot", "--codegen=link-arg=some/sdk"],
+            link_args[-2:],
+        )
+    else:
+        asserts.false(env, "--codegen=link-arg=some/sdk" in link_args)
+
+    # `xcrun` accepts a relative `DEVELOPER_DIR`.
+    asserts.equals(env, "some/developer", action.env.get("DEVELOPER_DIR"))
+
+    # Any other value is passed as it is.
+    asserts.equals(env, "${pwd}/some/path", action.env.get("UNRELATED"))
+    asserts.equals(env, "${output_base}/some/path", action.env.get("XCODE_UNRELATED"))
+
+    return analysistest.end(env)
+
+_bootstrap_apple_env_test = analysistest.make(
+    _bootstrap_apple_env_test_impl,
+    config_settings = {
+        "//command_line_option:action_env": [
+            "SDKROOT=${pwd}/some/sdk",
+            "DEVELOPER_DIR=${pwd}/some/developer",
+            "UNRELATED=${pwd}/some/path",
+            "XCODE_UNRELATED=${output_base}/some/path",
+        ],
+    },
+)
+
 def _process_wrapper_uses_bootstrap_test_impl(ctx):
     env = analysistest.begin(ctx)
     action = _rustc_action(analysistest.target_under_test(env))
@@ -78,6 +117,11 @@ def process_wrapper_bootstrap_test_suite(name, **kwargs):
         target_under_test = Label("//util/process_wrapper:bootstrap_process_wrapper"),
     )
 
+    _bootstrap_apple_env_test(
+        name = "bootstrap_apple_env_test",
+        target_under_test = Label("//util/process_wrapper:bootstrap_process_wrapper"),
+    )
+
     _process_wrapper_uses_bootstrap_test(
         name = "process_wrapper_uses_bootstrap_test",
         target_under_test = Label("//util/process_wrapper:process_wrapper"),
@@ -86,6 +130,7 @@ def process_wrapper_bootstrap_test_suite(name, **kwargs):
     native.test_suite(
         name = name,
         tests = [
+            ":bootstrap_apple_env_test",
             ":bootstrap_ignores_cc_common_link_test",
             ":bootstrap_runs_rustc_directly_test",
             ":process_wrapper_uses_bootstrap_test",
