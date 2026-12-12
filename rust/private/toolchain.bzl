@@ -302,6 +302,12 @@ def _generate_sysroot(
         # Made available to support $(location) expansion in stdlib_linkflags and extra_rustc_flags.
         extra_file_sets.append(depset(ctx.files.rust_std))
 
+    # A `rustc` built in the workspace carries what it loads, the compiler's
+    # libraries laid out beside its real file, as runfiles: `bin/rustc` in
+    # the tree is a symlink and the loader resolves `$ORIGIN` through it. One
+    # unpacked from a distribution has them beside it already and carries none.
+    extra_file_sets.append(ctx.attr.rustc[DefaultInfo].default_runfiles.files)
+
     # Declare a file in the root of the sysroot to make locating the sysroot easy
     sysroot_anchor = ctx.actions.declare_file("{}/rust.sysroot".format(name))
     ctx.actions.write(
