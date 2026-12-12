@@ -1,0 +1,3 @@
+load(":toml_test.bzl", "toml_test_suite")
+
+toml_test_suite(name = "toml_tests")
