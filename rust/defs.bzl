@@ -39,6 +39,10 @@ load(
     _rust_lint_config = "rust_lint_config",
 )
 load(
+    "//rust:rust_miri_test.bzl",
+    _rust_miri_test = "rust_miri_test",
+)
+load(
     "//rust:rust_test_suite.bzl",
     _rust_test_suite = "rust_test_suite",
 )
@@ -153,6 +157,11 @@ rust_clippy_action = struct(
     get_clippy_ready_crate_info = _get_clippy_ready_crate_info,
 )
 # See @rules_rust//rust/private:clippy.bzl for a complete description.
+
+rust_miri_test = _rust_miri_test
+# See @rules_rust//rust/private:miri.bzl for a complete description.
+
+# See @rules_rust//rust/private:miri.bzl for a complete description.
 
 rustc_output_diagnostics = _rustc_output_diagnostics
 # See @rules_rust//rust/private:rustc.bzl for a complete description.

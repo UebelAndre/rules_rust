@@ -1,0 +1,8 @@
+package(default_visibility = ["//visibility:public"])
+
+# The toolchain type of a `miri_toolchain`. Nothing registers one by default.
+# The hub of the `rust` module extension declares one for every nightly
+# toolchain in `@rust_toolchains//miri`, for a module to register.
+toolchain_type(
+    name = "toolchain_type",
+)

@@ -1,0 +1,30 @@
+load("//rust/private:rust.bzl", "rust_binary", "rust_test")
+
+rust_binary(
+    name = "miri_test_runner",
+    srcs = ["miri_test_runner.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = ["//rust/runfiles"],
+)
+
+rust_test(
+    name = "miri_test_runner_test",
+    crate = ":miri_test_runner",
+    edition = "2021",
+)
+
+# What the platform a `miri_stdlib` compiles its crates for carries, and the
+# toolchain whose `rustc` is `miri` requires: that toolchain compiles the
+# standard library and nothing else, the build scripts of its own crates
+# included, which are built for an execution platform without the constraint.
+constraint_setting(
+    name = "stdlib",
+    visibility = ["//visibility:public"],
+)
+
+constraint_value(
+    name = "compiling_stdlib",
+    constraint_setting = ":stdlib",
+    visibility = ["//visibility:public"],
+)

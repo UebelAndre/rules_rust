@@ -328,7 +328,7 @@ def symlink_sysroot_bin(*, ctx, name, directory, target):
 
     return symlink
 
-def derive_sysroot(*, ctx, name, base_path, base_files, bins):
+def derive_sysroot(*, ctx, name, base_path, base_files, bins, replace_directories = {}):
     """Lay out a sysroot under `name` that mirrors another one and adds tools to its `bin/`.
 
     Companion toolchains such as `rustdoc_toolchain` derive their sysroot from
@@ -347,6 +347,9 @@ def derive_sysroot(*, ctx, name, base_path, base_files, bins):
         base_path (str): The path of the base sysroot (`rust_toolchain`'s `sysroot`).
         base_files (depset[File]): The files of the base sysroot, all under `base_path`.
         bins (list[File]): Binaries to place in `bin/`, replacing base entries of the same name.
+        replace_directories (dict[str, list[File]]): Directories of the tree, relative to it, whose
+            base entries are left out, and the files which take their place there, by basename.
+            This is how a standard library is swapped for another: `lib/rustlib/<triple>/lib`.
 
     Returns:
         struct: `anchor`, a `File` at the root of the tree; `path` and
@@ -369,6 +372,8 @@ def derive_sysroot(*, ctx, name, base_path, base_files, bins):
         relative = file.path[len(prefix):]
         if relative in replaced or relative == "rust.sysroot":
             continue
+        if any([relative.startswith(directory + "/") for directory in replace_directories]):
+            continue
         symlink = ctx.actions.declare_file("{}/{}".format(name, relative))
         ctx.actions.symlink(
             output = symlink,
@@ -377,6 +382,12 @@ def derive_sysroot(*, ctx, name, base_path, base_files, bins):
         )
         files.append(symlink)
         mirrored[relative] = symlink
+
+    for directory, replacements in replace_directories.items():
+        for file in replacements:
+            symlink = ctx.actions.declare_file("{}/{}/{}".format(name, directory, file.basename))
+            ctx.actions.symlink(output = symlink, target_file = file)
+            files.append(symlink)
 
     anchor = ctx.actions.declare_file("{}/rust.sysroot".format(name))
     ctx.actions.write(
