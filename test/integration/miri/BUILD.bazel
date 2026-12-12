@@ -1,0 +1,229 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_library_group", "rust_miri_test", "rust_proc_macro", "rust_test")
+load("@rules_rust//rust:miri_toolchain.bzl", "miri_toolchain")
+load(":miri_analysis_test.bzl", "miri_analysis_test_suite")
+load(":miri_failure_test.bzl", "miri_failure_test")
+
+###############################################################################
+# Miri is the `miri_toolchain` the nightly's tools repository declares, which
+# `MODULE.bazel` registers from `@rust_toolchains//miri`. This one is declared
+# by hand around the same `miri` and standard library, with flags of its own,
+# and is picked only where `//:strict_provenance` is set.
+###############################################################################
+
+bool_flag(
+    name = "strict_provenance",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "strict_provenance_enabled",
+    flag_values = {":strict_provenance": "True"},
+)
+
+miri_toolchain(
+    name = "strict_miri",
+    channel = "nightly",
+    extra_miri_flags = ["-Zmiri-strict-provenance"],
+    iso_date = "2026-08-14",
+    miri = "@nightly_miri//:miri_bin",
+    rust_std = "@nightly_miri_stdlib//:miri_stdlib",
+    version = "1.99.0",
+)
+
+toolchain(
+    name = "strict_miri_toolchain",
+    target_settings = [":strict_provenance_enabled"],
+    toolchain = ":strict_miri",
+    toolchain_type = "@rules_rust//rust/miri:toolchain_type",
+)
+
+###############################################################################
+# Crates Miri interprets.
+###############################################################################
+
+rust_proc_macro(
+    name = "answer_macro",
+    srcs = ["src/answer_macro.rs"],
+    edition = "2024",
+)
+
+# A dependency: `rust_miri_test` has Miri compile it.
+rust_library(
+    name = "arena",
+    srcs = ["src/arena.rs"],
+    edition = "2024",
+)
+
+rust_library(
+    name = "list",
+    srcs = ["src/list.rs"],
+    edition = "2024",
+    proc_macro_deps = [":answer_macro"],
+    rustc_env = {"LIST_NAME": "a list"},
+    deps = [":arena"],
+)
+
+rust_test(
+    name = "list_test",
+    crate = ":list",
+)
+
+rust_test(
+    name = "list_integration_test",
+    srcs = ["src/list_integration_test.rs"],
+    edition = "2024",
+    deps = [":list"],
+)
+
+rust_binary(
+    name = "sum",
+    srcs = ["src/sum.rs"],
+    edition = "2024",
+    deps = [":list"],
+)
+
+# A library's own tests, with a dependency and a proc-macro.
+rust_miri_test(
+    name = "list_miri_test",
+    crate = ":list",
+)
+
+# A `rust_test` which names its crate.
+rust_miri_test(
+    name = "list_test_miri_test",
+    crate = ":list_test",
+)
+
+# A `rust_test` with sources of its own.
+rust_miri_test(
+    name = "list_integration_miri_test",
+    crate = ":list_integration_test",
+)
+
+# A binary, interpreted from `main`.
+rust_miri_test(
+    name = "sum_miri_test",
+    crate = ":sum",
+)
+
+# A `rust_library_group` is its crates to whatever depends on it, one group
+# within another included: Miri compiles those crates as well.
+rust_library_group(
+    name = "lists",
+    deps = [":list"],
+)
+
+rust_library_group(
+    name = "collections",
+    deps = [":lists"],
+)
+
+rust_binary(
+    name = "grouped_sum",
+    srcs = ["src/sum.rs"],
+    edition = "2024",
+    deps = [":collections"],
+)
+
+rust_miri_test(
+    name = "grouped_sum_miri_test",
+    crate = ":grouped_sum",
+)
+
+# Isolation keeps the environment and the files of the host from the
+# program; without it the program reads `data`.
+rust_binary(
+    name = "reads_data",
+    srcs = ["src/reads_data.rs"],
+    edition = "2024",
+)
+
+rust_miri_test(
+    name = "reads_data_miri_test",
+    crate = ":reads_data",
+    data = ["src/data.txt"],
+    env = {"DATA_FILE": "$(execpath src/data.txt)"},
+    miri_flags = ["-Zmiri-disable-isolation"],
+)
+
+###############################################################################
+# Undefined behavior: these pass as native tests and Miri fails them.
+###############################################################################
+
+rust_library(
+    name = "dangling",
+    srcs = ["src/dangling.rs"],
+    edition = "2024",
+)
+
+rust_test(
+    name = "dangling_test",
+    crate = ":dangling",
+)
+
+rust_miri_test(
+    name = "dangling_miri_test",
+    crate = ":dangling_test",
+    tags = ["manual"],
+)
+
+miri_failure_test(
+    name = "dangling_is_reported_test",
+    expected = "Undefined Behavior",
+    test = ":dangling_miri_test",
+)
+
+# The undefined behavior is in the dependency, which Miri sees through only
+# because Miri compiled it.
+rust_binary(
+    name = "uses_dangling",
+    srcs = ["src/uses_dangling.rs"],
+    edition = "2024",
+    deps = [":dangling"],
+)
+
+rust_miri_test(
+    name = "uses_dangling_miri_test",
+    crate = ":uses_dangling",
+    tags = ["manual"],
+)
+
+miri_failure_test(
+    name = "dangling_dependency_is_reported_test",
+    expected = "Undefined Behavior",
+    test = ":uses_dangling_miri_test",
+)
+
+# `miri_flags`: strict provenance rejects an integer cast to a pointer, which
+# Miri otherwise allows.
+rust_binary(
+    name = "int_to_ptr",
+    srcs = ["src/int_to_ptr.rs"],
+    edition = "2024",
+)
+
+rust_miri_test(
+    name = "int_to_ptr_miri_test",
+    crate = ":int_to_ptr",
+    miri_flags = ["-Zmiri-permissive-provenance"],
+)
+
+rust_miri_test(
+    name = "int_to_ptr_strict_miri_test",
+    crate = ":int_to_ptr",
+    miri_flags = ["-Zmiri-strict-provenance"],
+    tags = ["manual"],
+)
+
+miri_failure_test(
+    name = "miri_flags_apply_test",
+    expected = "are not supported with `-Zmiri-strict-provenance`",
+    test = ":int_to_ptr_strict_miri_test",
+)
+
+###############################################################################
+# Analysis tests.
+###############################################################################
+
+miri_analysis_test_suite(name = "miri_analysis_test_suite")

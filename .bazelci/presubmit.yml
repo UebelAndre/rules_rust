@@ -882,6 +882,26 @@ tasks:
     working_directory: test/integration/unstable_rust_features
     build_targets:
       - "//..."
+  miri_ubuntu2204:
+    name: Miri
+    platform: ubuntu2204
+    working_directory: test/integration/miri
+    build_targets:
+      - "//..."
+    test_targets:
+      - "//..."
+  miri_panic_abort_ubuntu2204:
+    name: Miri with panic=abort
+    platform: ubuntu2204
+    working_directory: test/integration/miri
+    build_flags:
+      - "--@rules_rust//rust/settings:panic_strategy=abort"
+    test_flags:
+      - "--@rules_rust//rust/settings:panic_strategy=abort"
+    # Binaries only: a test harness takes `abort` with a flag of its own.
+    test_targets:
+      - "//:grouped_sum_miri_test"
+      - "//:sum_miri_test"
   repo_mapping_runfiles:
     name: repo mapping test
     platform: ubuntu2204
