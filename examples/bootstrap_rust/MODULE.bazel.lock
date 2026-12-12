@@ -458,7 +458,7 @@
     },
     "@@rules_rust+//crate_universe/private:internal_extensions.bzl%cu_nr": {
       "general": {
-        "bzlTransitiveDigest": "RoSmmBy8zXHCuhmNhZwx8GdTsGh5kTY0PhPCS+JG4LQ=",
+        "bzlTransitiveDigest": "IX1cLT0lUoGe5zoeAjWOLAJ3hgadOieValyUlN2ewHo=",
         "usagesDigest": "iAlgqWkqGEYgZXT70xCEYNNlc6zWLu7Ll4Kv/g2xyzI=",
         "recordedInputs": [
           "REPO_MAPPING:bazel_features+,bazel_features_globals bazel_features++version_extension+bazel_features_globals",
@@ -575,7 +575,7 @@
     "@@rules_rust+//crate_universe:extensions.bzl%crate": {
       "cargo_crates lockfile checksum": "7bdd6149fab0555bb1cb4cc8118858a74ddac61c65216f02844de4847cdfecc8",
       "rust_analyzer_crates lockfile checksum": "9c30906f4a1f192556b3b50eadf57da60518a4eae96786e3f66b3f28f85bbf69",
-      "tool_crates lockfile checksum": "d45dbb78e25d860cbd6a7cebfda5fd00ff407dbe93bdad0f01a6488110175453"
+      "tool_crates lockfile checksum": "9dc37c045ad721d3fd064fc4b0174843df3070eca1d9e5bb6e1948335b7eb3ea"
     },
     "@@rules_rust+//rust:extensions.bzl%rust": {
       "channel_manifests": {}

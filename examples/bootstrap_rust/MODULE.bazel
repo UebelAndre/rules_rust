@@ -43,6 +43,7 @@ rust_src_repository(
     build_files = {
         "//:BUILD.clippy.bazel": "src/tools/clippy",
         "//:BUILD.librustdoc.bazel": "src/librustdoc",
+        "//:BUILD.miri.bazel": "src/tools/miri",
         "//:BUILD.rust_src.bazel": "",
         "//:BUILD.rustdoc_json_types.bazel": "src/rustdoc-json-types",
         "//:BUILD.rustdoc_tool.bazel": "src/tools/rustdoc",
@@ -51,7 +52,7 @@ rust_src_repository(
     version = RUST_VERSION,
 )
 
-# The third-party crates rustdoc and Clippy depend on, from crates.io at the
+# The third-party crates rustdoc, Clippy and Miri depend on, from crates.io at the
 # versions the release's `Cargo.lock` pins. The tools' own crates are built
 # from `@rust_src` by the BUILD files above.
 #
@@ -153,6 +154,35 @@ crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
         ("unicode-normalization", "0.1.25", True, []),
         ("unicode-script", "0.5.7", False, []),
         ("url", "2.5.7", True, []),
+        # Miri
+        (
+            "aes",
+            "0.9.0",
+            True,
+            ["hazmat"],
+        ),
+        ("bitflags", "2.10.0", True, []),
+        ("chrono", "0.4.42", False, []),
+        ("chrono-tz", "0.10.4", True, []),
+        ("directories", "6.0.0", True, []),
+        (
+            "getrandom",
+            "0.4.2",
+            True,
+            ["std"],
+        ),
+        ("libc", "0.2.183", True, []),
+        ("measureme", "12.0.3", True, []),
+        (
+            "mio",
+            "1.1.1",
+            True,
+            [
+                "net",
+                "os-poll",
+            ],
+        ),
+        ("rand", "0.10.1", True, []),
     ]
 ]
 
@@ -255,6 +285,8 @@ register_toolchains(
     "//:clippy_toolchain",
     "//:cargo_toolchain",
     "//:rust_analyzer_toolchain",
+    # Miri built from source. Nothing else registers a `miri_toolchain`.
+    "//:miri_toolchain",
     # The host toolchains, which build everything that runs here, the process
     # wrapper and the build scripts included.
     "@rust_toolchains//:all",

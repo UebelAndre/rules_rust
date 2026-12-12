@@ -2,7 +2,8 @@ load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("@bazel_skylib//rules:common_settings.bzl", "bool_setting")
 load("@rules_rust//cargo:cargo_toolchain.bzl", "cargo_toolchain")
 load("@rules_rust//rust:clippy_toolchain.bzl", "clippy_toolchain")
-load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_clippy_test", "rust_doc", "rust_library", "rust_test")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_clippy_test", "rust_doc", "rust_library", "rust_miri_test", "rust_test")
+load("@rules_rust//rust:miri_toolchain.bzl", "miri_toolchain")
 load("@rules_rust//rust:rust_analyzer_toolchain.bzl", "rust_analyzer_toolchain")
 load("@rules_rust//rust:rustdoc_toolchain.bzl", "rustdoc_toolchain")
 load("@rules_rust//rust:toolchain.bzl", "rust_toolchain")
@@ -36,6 +37,11 @@ constraint_value(
     constraint_setting = ":standard_library",
 )
 
+constraint_value(
+    name = "miri_std_from_source",
+    constraint_setting = ":standard_library",
+)
+
 platform(
     name = "with_std",
     constraint_values = [":std_from_source"],
@@ -45,6 +51,12 @@ platform(
 platform(
     name = "without_std",
     constraint_values = [":no_std_from_source"],
+    parents = ["@platforms//host"],
+)
+
+platform(
+    name = "with_miri_std",
+    constraint_values = [":miri_std_from_source"],
     parents = ["@platforms//host"],
 )
 
@@ -251,6 +263,83 @@ build_test(
 rust_clippy_test(
     name = "clippy_from_source_test",
     targets = [":documented"],
+)
+
+###############################################################################
+# Miri, built from `@rust_src` like rustdoc and Clippy, and registered as the
+# companion toolchain of the `rust_toolchain` the `rust` extension registered
+# for the host. Miri interprets a crate against a standard library it compiled
+# itself, so there is a third standard library here: the one of the first
+# section, compiled by `miri` in place of `rustc`.
+###############################################################################
+
+# `miri` is rustc when `MIRI_BE_RUSTC` is set, but for the flags it adds
+# (`--cfg=miri`, `-Zalways-encode-mir`, ...) and for generating no code. The
+# flags here are the ones `cargo miri setup` builds the standard library
+# with, and `RUSTC_BOOTSTRAP` is what a `miri` of a stable release needs for
+# its `-Z` flags.
+rust_toolchain(
+    name = "miri_as_rustc_rust_toolchain",
+    binary_ext = "",
+    dylib_ext = DYLIB_EXT,
+    env = {
+        "MIRI_BE_RUSTC": "target",
+        "RUSTC_BOOTSTRAP": "1",
+    },
+    exec_triple = HOST_TRIPLE,
+    extra_rustc_flags = [
+        "-Cdebug-assertions=off",
+        "-Coverflow-checks=on",
+    ],
+    rustc = "@rust_src//src/tools/miri:bin/miri",
+    rustc_lib = "@rules_rust//rust/toolchain:current_rustc_lib_files",
+    staticlib_ext = ".a",
+    stdlib_linkflags = STDLIB_LINKFLAGS,
+    target_triple = HOST_TRIPLE,
+)
+
+# The crates are built for a platform of their own, like the other two
+# standard libraries, so that `miri` is the compiler of nothing else. Programs
+# are interpreted for the host's platform, whose `rust_toolchain` the
+# `miri_toolchain` accompanies, so the library names its platform itself.
+rust_std_from_source(
+    name = "miri_std_library",
+    srcs = "@rust_src//:library_rs",
+    compile_data = ["@rust_src//:library"],
+    platform = ":with_miri_std",
+    rust_toolchain = ":miri_as_rustc_rust_toolchain",
+    std = True,
+    target_compatible_with = [":miri_std_from_source"],
+)
+
+miri_toolchain(
+    name = "miri_from_source",
+    miri = "@rust_src//src/tools/miri:bin/miri",
+    rust_std = ":miri_std_library",
+    version = RUST_VERSION,
+)
+
+toolchain(
+    name = "miri_toolchain",
+    toolchain = ":miri_from_source",
+    toolchain_type = "@rules_rust//rust/miri:toolchain_type",
+)
+
+# A library whose tests go through raw pointers, and Miri interpreting them.
+rust_library(
+    name = "interpreted",
+    srcs = ["src/interpreted.rs"],
+    edition = "2024",
+)
+
+rust_test(
+    name = "interpreted_test",
+    crate = ":interpreted",
+)
+
+rust_miri_test(
+    name = "miri_from_source_test",
+    crate = ":interpreted_test",
 )
 
 ###############################################################################

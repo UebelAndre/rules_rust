@@ -2,8 +2,8 @@
 
 This example builds, for the machine that runs it, everything on a Rust
 toolchain but the compiler itself: two standard libraries, rustdoc, Clippy,
-Cargo and rust-analyzer, each from the source of one Rust release, and each
-with a test that uses it.
+Cargo, rust-analyzer and Miri, each from the source of one Rust release, and
+each with a test that uses it.
 
 The compiler is the one the `rust` extension downloads. Building `rustc` from
 source is a larger step, since the compiler needs LLVM and its crate graph,
@@ -22,15 +22,15 @@ on Linux.
 Fetched, all of release `1.99.1` as `MODULE.bazel` pins it:
 
 - the host toolchain the `rust` extension registers, with `rustc-dev`, the
-  compiler's crates as a library, which rustdoc and Clippy link. It builds
+  compiler's crates as a library, which rustdoc, Clippy and Miri link. It builds
   everything that runs on the host, and its `rustc` and libraries are what
   the toolchains here are assembled around, through
   `@rules_rust//rust/toolchain:current_rustc_files` and
   `current_rustc_lib_files`;
 - `rustc-1.99.1-src.tar.xz`, the release's source tree, as `@rust_src`:
-  `library/`, rustdoc and Clippy under `src/`, and every crate they depend on
+  `library/`, rustdoc, Clippy and Miri under `src/`, and every crate they depend on
   vendored under `vendor/`;
-- the third-party crates of rustdoc and Clippy from crates.io, as
+- the third-party crates of rustdoc, Clippy and Miri from crates.io, as
   `@tool_crates`;
 - Cargo from `rust-lang/cargo` at the commit the release's submodule pins, and
   rust-analyzer from `rust-lang/rust-analyzer` at the weekly release of the
@@ -54,6 +54,8 @@ Built:
 | `@rust_src//src/tools/clippy:bin/clippy-driver`, `bin/cargo-clippy` | Clippy, over its lint, config and utility crates | `//:clippy_from_source_test`, a `rust_clippy_test` of `//:documented` |
 | `@cargo_crates//cargo__cargo` | Cargo, with libgit2, curl and sqlite built from the C their `-sys` crates carry and OpenSSL from the `openssl` module | `//:cargo_from_source_test`, `cargo --version` through the `cargo_toolchain` of `//:with_cargo` |
 | `@rust_analyzer_crates//rust-analyzer__rust-analyzer` | rust-analyzer | `//:rust_analyzer_from_source_test`, `rust-analyzer --version` |
+| `@rust_src//src/tools/miri:bin/miri` | Miri, the interpreter and its rustc driver | `//:miri_from_source_test`, a `rust_miri_test` of `//:interpreted_test` |
+| `//:miri_std_library` | the crates of `//:std_library`, compiled by that `miri` in place of `rustc` | the same test, which Miri interprets against it |
 
 Each tool is registered as the companion toolchain of its kind. rustdoc,
 Clippy and rust-analyzer come ahead of the downloaded ones, so `rust_doc`,
@@ -133,6 +135,20 @@ libraries symlinked into `lib/` beside them (`libraries_beside` in
 also link with the `rust-lld` the sysroot carries, as rustc does by default on
 this target: `rustc-dev`'s archives hold LLVM bitcode that `ld.gold` and
 `ld.bfd` do not read.
+
+Miri is a third driver, built the same way from `BUILD.miri.bazel`, and the
+one tool here rules_rust registers no toolchain for, since nightly releases
+alone ship it. It interprets a program against a standard library it compiled
+itself, so `BUILD.bazel` builds the standard library once more:
+`//:miri_as_rustc_rust_toolchain` is a toolchain without `rust_std` whose
+`rustc` is `miri` and whose `env` sets `MIRI_BE_RUSTC=target`, which makes
+`miri` behave as rustc but for recording the MIR of every function and
+generating no code, and `rust_std_from_source` compiles `//:miri_std_library`
+with it. Those crates are built for `//:with_miri_std`, so that `miri` compiles
+nothing else, and the library names that platform itself, since the programs
+Miri interprets are built for the host's. The `miri_toolchain` puts the result
+where the host toolchain's standard library was, in a sysroot of its own, and
+is registered for `@rules_rust//rust/miri:toolchain_type`.
 
 Cargo and rust-analyzer are ordinary crates to crate_universe, specs with a
 git source, and come out as `rust_binary` targets through `gen_binaries`.

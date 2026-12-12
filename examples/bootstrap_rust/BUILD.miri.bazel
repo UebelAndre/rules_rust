@@ -1,0 +1,52 @@
+# Miri: the interpreter as a library, and `miri`, a rustc driver over it.
+# Both link the compiler's crates through `#![feature(rustc_private)]`, which
+# `RUSTC_BOOTSTRAP` allows on a stable compiler. `cargo-miri`, which drives
+# Cargo, is not built: `rust_miri_test` runs `miri` itself.
+load("@bootstrap_rust_example//:tools.bzl", "DRIVER_LINK_FLAGS", "libraries_beside")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library")
+
+RUSTC_PRIVATE = {"RUSTC_BOOTSTRAP": "1"}
+
+rust_library(
+    name = "miri",
+    srcs = glob(
+        ["src/**/*.rs"],
+        exclude = ["src/bin/**"],
+    ),
+    # Without `native-lib`, which calls into C libraries through libffi.
+    crate_features = ["stack-cache"],
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    rustc_env = RUSTC_PRIVATE,
+    version = "0.1.0",
+    deps = [
+        "@tool_crates//:aes",
+        "@tool_crates//:bitflags",
+        "@tool_crates//:chrono",
+        "@tool_crates//:chrono-tz",
+        "@tool_crates//:directories",
+        "@tool_crates//:getrandom",
+        "@tool_crates//:libc",
+        "@tool_crates//:measureme",
+        "@tool_crates//:mio",
+        "@tool_crates//:rand",
+        "@tool_crates//:smallvec",
+    ],
+)
+
+libraries_beside(name = "lib")
+
+rust_binary(
+    name = "bin/miri",
+    srcs = glob(["src/bin/**/*.rs"]),
+    crate_features = ["stack-cache"],
+    crate_name = "miri_bin",
+    crate_root = "src/bin/miri.rs",
+    data = [":lib"],
+    edition = "2024",
+    rustc_env = RUSTC_PRIVATE,
+    rustc_flags = DRIVER_LINK_FLAGS,
+    version = "0.1.0",
+    visibility = ["//visibility:public"],
+    deps = [":miri"],
+)

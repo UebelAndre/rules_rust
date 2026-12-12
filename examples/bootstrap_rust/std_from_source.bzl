@@ -72,8 +72,12 @@ _crate_root = rule(
 )
 
 def _building_std_transition_impl(settings, attr):
+    platforms = settings["//command_line_option:platforms"]
+    if attr.platform:
+        platforms = [str(attr.platform)]
     return {
         "//command_line_option:extra_toolchains": [str(attr.toolchain)] + settings["//command_line_option:extra_toolchains"],
+        "//command_line_option:platforms": platforms,
         str(_BUILDING_STD): True,
     }
 
@@ -81,13 +85,22 @@ def _building_std_transition_impl(settings, attr):
 # resolution for the crates and nothing else. `--extra_toolchains` puts the
 # `toolchain` declared for it ahead of every registered toolchain for this
 # subgraph, so it is never registered, and that `toolchain` is conditioned on
-# `building_std`, which this transition alone sets, so the build scripts and
-# other tools compiled for the execution platform along the way get the
-# registered toolchain even when the target is the host.
+# `building_std`, which this transition alone sets, and on constraints the
+# execution platform lacks, so the build scripts and other tools compiled for
+# the execution platform along the way get the registered toolchain even when
+# the target is the host. A standard library for a platform other than that
+# of whatever depends on it names that platform.
 _building_std_transition = transition(
     implementation = _building_std_transition_impl,
-    inputs = ["//command_line_option:extra_toolchains"],
-    outputs = ["//command_line_option:extra_toolchains", str(_BUILDING_STD)],
+    inputs = [
+        "//command_line_option:extra_toolchains",
+        "//command_line_option:platforms",
+    ],
+    outputs = [
+        "//command_line_option:extra_toolchains",
+        "//command_line_option:platforms",
+        str(_BUILDING_STD),
+    ],
 )
 
 def _std_from_source_files_impl(ctx):
@@ -101,6 +114,9 @@ _std_from_source_files = rule(
         "deps": attr.label_list(
             doc = "The crates of the standard library.",
             providers = [rust_common.crate_info],
+        ),
+        "platform": attr.label(
+            doc = "The platform to build the crates for, if not the one of the target depending on them.",
         ),
         "toolchain": attr.label(
             doc = "The `toolchain` declared for the `rust_toolchain` without a `rust_std`.",
@@ -206,6 +222,7 @@ def rust_std_from_source(
         rust_toolchain,
         target_compatible_with,
         exec_compatible_with = [],
+        platform = None,
         std = False,
         compile_data = [],
         rustc_flags = [],
@@ -281,6 +298,9 @@ def rust_std_from_source(
             the attributes of the toolchain the result is for.
         target_compatible_with (list): The constraints of the platform `rust_toolchain` compiles for.
         exec_compatible_with (list): The constraints of the platform `rust_toolchain` runs on.
+        platform (Label): The platform to build the crates for, for a standard library
+            which is not for the platform of the target depending on it, as the
+            one Miri compiles is: it carries the constraints in `target_compatible_with`.
         std (bool): Whether to build `std` and the rest of a hosted target's
             standard library, or only what `no_std` needs.
         compile_data (list): The other files of the tree, which the crates `include!`.
@@ -374,6 +394,7 @@ def rust_std_from_source(
     _std_from_source_files(
         name = name + ".files",
         deps = [":" + target for target in targets.values()],
+        platform = platform,
         toolchain = ":" + name + ".toolchain",
         **private
     )
